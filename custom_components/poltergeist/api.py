@@ -143,6 +143,10 @@ class Client:
     async def status(self) -> dict[str, Any]:
         return await self._request("GET", "/status")
 
+    async def subscribe(self, webhook_id: str, port: int) -> None:
+        """Ask the PC to report to this webhook (at the address this request comes from). NotFound: old host."""
+        await self._request("POST", "/subscribe", {"webhook_id": webhook_id, "port": port})
+
     async def action(
         self,
         addon: str,

@@ -5,7 +5,7 @@ Zurück zur [README](../README.de.md) · [English](DETAILS.md)
 ## Voraussetzungen
 
 - Home Assistant 2026.8.0 oder neuer.
-- Poltergeist ab 0.4 auf dem PC (Windows), alle Add-ons aktuell. Englische Funktionsnamen brauchen 0.4.1. Ein Add-on aus einer älteren Fassung zeigt Home Assistant ohne Bedienelemente, bis es aktualisiert ist.
+- Poltergeist ab 0.4 auf dem PC (Windows), alle Add-ons aktuell. Englische Funktionsnamen brauchen 0.4.1, sofort aktuelle Anzeigen brauchen 0.5 (der PC meldet Änderungen selbst; ältere Fassungen werden abgefragt). Ein Add-on aus einer älteren Fassung zeigt Home Assistant ohne Bedienelemente, bis es aktualisiert ist.
 - Home Assistant muss den PC erreichen dürfen (das Poltergeist-Setup fragt nach der Adresse von Home Assistant und öffnet dafür die Firewall).
 
 ## Installation im Detail
@@ -47,7 +47,11 @@ Eintrag → Zahnrad "Konfigurieren" → Funktionen neu ankreuzen. Abgewählte En
 
 ## So funktioniert es
 
-Home Assistant fragt den PC (`GET /status`) alle **60 Sekunden**, solange er antwortet, sonst alle **15 Sekunden**, damit "Erreichbar" nach dem Einschalten bald auf "An" springt. Nach einer Aktion fragt es zusätzlich nach 2, 5, 10, 20 und 30 Sekunden nach, ohne die Aktion zu wiederholen. Aktionen werden nie automatisch wiederholt.
+Integration und Poltergeist haben dieselbe Haupt- und Nebenversion (0.5.x gehört zu 0.5.x; die Versionen 0.2 bis 0.4 der Integration wurden übersprungen); Patch-Versionen zählt jede Seite für sich.
+
+Mit Poltergeist ab 0.5 meldet der PC Änderungen selbst. Beim ersten Kontakt meldet sich die Integration am PC an (`POST /subscribe`, mit einem eigenen Webhook je Eintrag); der PC schickt danach die Ereignisse `changed` (gesperrt, entsperrt, an- oder abgemeldet, gestartet, aufgewacht), `suspend` und `shutdown` an Home Assistant, immer an die Adresse, von der die Anmeldung kam. Eine Meldung enthält nie einen Zustand: Home Assistant fragt danach `/status`. Bei `suspend` zeigt der Eintrag "Erreichbar" aus, und Home Assistant **fragt nur noch alle 10 Minuten** (Rückfall, falls die Meldung nach dem Aufwachen verloren geht), bis der PC antwortet oder sich meldet (auch eine von Hand ausgelöste Aktualisierung einer Entität weckt das Abfragen; sie fragt nur und weckt nie den PC); bei `shutdown` fragt es weiter alle 15 s. Eine verlorene Meldung wiederholt der PC nach Start und Aufwachen rund 5 Minuten lang. Home Assistant muss vom PC unter seinem üblichen Port erreichbar sein (dem, den die Integration aus der Home-Assistant-Konfiguration liest); bei Docker mit einem anderen veröffentlichten Port kann der PC nicht melden und wird nur abgefragt. Ein PC meldet nur an **eine** Home-Assistant-Instanz: die, die sich zuletzt angemeldet hat. Der Webhook nimmt nur Anfragen aus dem lokalen Netz an (`local_only`: der PC muss Home Assistant über eine private Adresse erreichen); seine 64-stellige Kennung ist das Geheimnis, also nicht posten. Ältere Poltergeist-Fassungen haben kein `/subscribe` und werden weiter abgefragt. Der PC meldet nur über Klartext-HTTP: Liefert Home Assistant selbst https aus (Zertifikat in der `http`-Konfiguration), meldet sich die Integration nicht an, und der PC wird weiter abgefragt. Ein Reverse Proxy davor ist kein Problem, der Port von Home Assistant bleibt HTTP.
+
+Das Abfragen bleibt als Rückfall (Absturz, Stromausfall). Home Assistant fragt den PC (`GET /status`) alle **60 Sekunden**, solange er antwortet, sonst alle **15 Sekunden**, damit "Erreichbar" nach dem Einschalten bald auf "An" springt. Nach einer Aktion fragt es zusätzlich nach 2, 5, 10, 20 und 30 Sekunden nach, ohne die Aktion zu wiederholen. Aktionen werden nie automatisch wiederholt.
 
 Die Beschreibung des PCs (`GET /info`) wird beim Hinzufügen, beim Start und immer dann geholt, wenn sich ihre Prüfsumme in `/status` ändert. Entitäts-Kennungen und eindeutige Kennungen hängen nicht von der Sprache ab; die Sprache ändert nur die angezeigten Namen (nach einem Sprachwechsel von Home Assistant den Eintrag neu laden oder neu starten). Läuft Home Assistant auf Englisch, heißen die Entitäten entsprechend englisch (`binary_sensor.gaming_pc_reachable` usw.); bestehende Entitäten behalten ihre Kennung.
 
@@ -92,6 +96,6 @@ pip install -r requirements_test.txt
 python -m pytest
 ```
 
-`tests/fake_pc.py` stellt einen PC mit dem Vertrag von Poltergeist 0.4 nach. `tests/test_e2e.py` (optional, nur Windows) startet die echte `Poltergeist.exe` als Host mit eigenem Datenordner auf einem freien localhost-Port; ohne gebaute exe wird es übersprungen. Unter Windows läuft das HA-Testpaket nur mit zwei Platzhaltermodulen `fcntl` und `resource` im Suchpfad (`PYTHONPATH`); sie werden von den Tests nicht benutzt. Auf Linux entfällt das.
+`tests/fake_pc.py` stellt einen PC mit dem Vertrag von Poltergeist 0.5 nach. `tests/test_e2e.py` (optional, nur Windows) startet die echte `Poltergeist.exe` als Host mit eigenem Datenordner auf einem freien localhost-Port; ohne gebaute exe wird es übersprungen. Unter Windows läuft das HA-Testpaket nur mit zwei Platzhaltermodulen `fcntl` und `resource` im Suchpfad (`PYTHONPATH`); sie werden von den Tests nicht benutzt. Auf Linux entfällt das.
 
 Das Symbol für HACS und Home Assistant liegt in `custom_components/poltergeist/brand/icon.png`.

@@ -17,7 +17,7 @@
 </div>
 
 > [!IMPORTANT]
-> Die Integration braucht das Windows-Programm **Poltergeist ab 0.4** auf deinem PC. Dessen Repository und Downloads sind **noch nicht öffentlich**; nützlich ist sie also nur, wenn du Poltergeist schon hast.
+> Die Integration braucht das Windows-Programm **Poltergeist ab 0.4** auf deinem PC (ab 0.5 für sofort aktuelle Anzeigen; ältere Fassungen laufen weiter per Abfrage). Dessen Repository und Downloads sind **noch nicht öffentlich**; nützlich ist sie also nur, wenn du Poltergeist schon hast.
 
 > [!NOTE]
 > Die Texte der Integration folgen der Sprache von Home Assistant (Deutsch oder Englisch). Das Windows-Programm selbst (Tray-Menü, Setup) ist bisher Deutsch; seine Beschriftungen stehen hier im Original.
@@ -31,6 +31,7 @@
 - Ein Eintrag je PC, beliebig viele PCs.
 - Buttons (Entsperren, Sperren, Energiesparmodus, Herunterfahren, Abmelden, Spiel starten), eine Energieplan-Auswahl und Anzeigen (Gesperrt, Spiel läuft, Erreichbar).
 - Der PC beschreibt sich selbst: Neue Add-ons am PC erscheinen ohne Update der Integration.
+- Mit Poltergeist ab 0.5 meldet der PC Sperren, Entsperren, Standby und Start selbst, die Entitäten sind sofort aktuell.
 - Funktioniert bei ausgeschaltetem PC: Nur "Erreichbar" geht auf "Aus", es gibt keine Fehler im Protokoll.
 - IP-Adresse ändern, ohne die Entitäten zu verlieren.
 
@@ -137,6 +138,10 @@ Weitere Fälle (erneute Anmeldung, "anderer PC", falsche Namen): [docs/DETAILS.d
 - Die Verbindung zwischen Home Assistant und dem PC ist einfaches **HTTP im lokalen Netz**. Gib den Port des PCs nicht ins Internet frei.
 - Die PIN bleibt auf dem PC und geht nie durch Home Assistant. Das Entsperren nutzt eine Einmal-Aufgabe, das Geheimnis wird nie übertragen.
 - Code bekannt geworden? Siehe [Bekannt gewordenen Code ersetzen](docs/DETAILS.de.md#bekannt-gewordenen-code-ersetzen).
+
+## Problem melden
+
+**[Problem melden](https://github.com/allmightychaos/poltergeist-ha/issues)** auf GitHub. Poste bitte **niemals den Verbindungscode** (er enthält Token und Geheimnis); entferne ihn vorher aus Protokollen und Screenshots.
 
 ## Lizenz
 

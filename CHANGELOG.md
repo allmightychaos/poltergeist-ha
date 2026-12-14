@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.0
+
+Versions 0.2 to 0.4 were skipped on purpose: from now on Poltergeist and this integration share the major and minor version (0.5.x belongs to 0.5.x); each side counts its patch versions on its own.
+
+- The PC reports changes itself (webhook), so the entities are up to date at once: locked or unlocked, signed in or out, PC started, woken up. Needs **Poltergeist 0.5 or newer**; with older versions everything keeps working by polling.
+- When the PC goes to sleep it reports it: "Reachable" turns off and Home Assistant asks only every 10 minutes (a fallback in case the report after waking up is lost) until the PC answers or reports again (a poll started by hand, for example `homeassistant.update_entity`, can wake it up; this only asks, it never sends Wake-on-LAN). A shutdown shows "Reachable" off and keeps asking every 15 s.
+- Every entry has its own webhook (made once, kept over reloads, local network only) and subscribes at the PC at the first contact of every setup and whenever the PC does not know it. Several reports in a row cause at most two polls; a report answered with an error never stops the polling. A host without `/subscribe` is asked once, not at every poll. Errors while subscribing never fail a poll.
+- If Home Assistant itself runs with a certificate (https), the integration does not subscribe and the PC stays polled: the PC only reports over plain http.
+- A running poll can no longer turn an entry back on after a "suspend"; polls scheduled after an action are cancelled by it.
+- A new IP address seen by DHCP starts polling again.
+- `iot_class` is now `local_push`; the integration depends on `webhook`.
+- Tests for all of this, including one against the real `Poltergeist.exe`.
+
 ## 0.1.0
 
 First release.

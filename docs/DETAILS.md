@@ -7,7 +7,7 @@ The Windows program itself is German so far, so its labels are given in German w
 ## Requirements
 
 - Home Assistant 2026.8.0 or newer.
-- Poltergeist 0.4 or newer on the PC (Windows), with all add-ons updated. English function names need 0.4.1. An add-on from an older version shows up without controls until it is updated.
+- Poltergeist 0.4 or newer on the PC (Windows), with all add-ons updated. English function names need 0.4.1, and 0.5 is needed for live updates (the PC reports changes itself; older versions are polled). An add-on from an older version shows up without controls until it is updated.
 - Home Assistant must be allowed to reach the PC (the Poltergeist setup asks for the address of Home Assistant and opens the firewall for it).
 
 ## Installation in detail
@@ -49,7 +49,11 @@ Open the entry → gear icon "Configure" to tick the functions again. Deselected
 
 ## How it works
 
-Home Assistant asks the PC (`GET /status`) every **60 seconds** while it answers, and every **15 seconds** while it does not, so that "Reachable" turns on soon after the PC starts. After an action it asks again after 2, 5, 10, 20 and 30 seconds, without repeating the action. Actions are never retried automatically.
+Integration and Poltergeist share the major and minor version (0.5.x belongs to 0.5.x; versions 0.2 to 0.4 of the integration were skipped); each side counts its patch versions on its own.
+
+With Poltergeist 0.5 or newer the PC reports changes itself. At the first contact the integration subscribes at the PC (`POST /subscribe`, with a webhook of its own per entry); the PC then posts the events `changed` (locked, unlocked, signed in or out, started, woke up), `suspend` and `shutdown` to Home Assistant, always to the address the subscription came from. A report never carries state: Home Assistant asks `/status` afterwards. On `suspend` the entry shows "Reachable" off and Home Assistant **asks only every 10 minutes** (a fallback in case the report after waking up is lost) until the PC answers or reports again (also when you update an entity by hand, which only asks and never wakes the PC); on `shutdown` it keeps asking every 15 s. The PC repeats a lost report for about 5 minutes after start and wake-up. Home Assistant must be reachable from the PC at its usual port (the one the integration reads from the Home Assistant configuration); with Docker and a different published port the PC cannot report and stays polled. A PC reports to **one** Home Assistant instance only: the last one that subscribed. The webhook accepts requests from the local network only (`local_only`: the PC must reach Home Assistant over a private address); its 64-character id is the secret, so do not post it. Older Poltergeist versions have no `/subscribe` and stay polled. The PC reports over plain http only: if Home Assistant itself serves https (a certificate configured in its `http` settings), the integration does not subscribe and the PC stays polled. A reverse proxy in front is fine, since the Home Assistant port stays http.
+
+Polling stays as the fallback (crash, power cut). Home Assistant asks the PC (`GET /status`) every **60 seconds** while it answers, and every **15 seconds** while it does not, so that "Reachable" turns on soon after the PC starts. After an action it asks again after 2, 5, 10, 20 and 30 seconds, without repeating the action. Actions are never retried automatically.
 
 The description of the PC (`GET /info`) is fetched when you add it, at start and whenever its checksum in `/status` changes. Entity IDs and unique IDs do not depend on the language; the language only changes the displayed names (restart or reload the entry after changing the language of Home Assistant). If Home Assistant runs in English, entities are named in English (`binary_sensor.gaming_pc_reachable` and so on); existing entities keep their ID.
 
@@ -94,6 +98,6 @@ pip install -r requirements_test.txt
 python -m pytest
 ```
 
-`tests/fake_pc.py` simulates a PC with the contract of Poltergeist 0.4. `tests/test_e2e.py` (optional, Windows only) starts the real `Poltergeist.exe` as a host with its own data folder on a free localhost port; it is skipped when the executable is not built. On Windows the Home Assistant test package only runs with two placeholder modules `fcntl` and `resource` on the search path (`PYTHONPATH`); they are not used by the tests. On Linux this is not needed.
+`tests/fake_pc.py` simulates a PC with the contract of Poltergeist 0.5. `tests/test_e2e.py` (optional, Windows only) starts the real `Poltergeist.exe` as a host with its own data folder on a free localhost port; it is skipped when the executable is not built. On Windows the Home Assistant test package only runs with two placeholder modules `fcntl` and `resource` on the search path (`PYTHONPATH`); they are not used by the tests. On Linux this is not needed.
 
 The icon for HACS and Home Assistant is in `custom_components/poltergeist/brand/icon.png`.

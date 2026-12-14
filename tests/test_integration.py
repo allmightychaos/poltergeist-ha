@@ -99,7 +99,7 @@ async def test_add_pc_builds_entities_from_description(hass, pc):
     assert eid(hass, "button", pc, "powerplan_set") is None  # used by the select: no button
     assert eid(hass, "button", pc, "gw2_start") is None  # not chosen
     device = dr.async_get(hass).async_get_device_by_identifier((DOMAIN, "a" * 32), entry.entry_id)
-    assert device.name == "PC-ALPHA" and device.sw_version == "0.4.1"
+    assert device.name == "PC-ALPHA" and device.sw_version == "0.5.0"
     assert (dr.CONNECTION_NETWORK_MAC, "aa:bb:cc:dd:ee:ff") in device.connections
 
 
@@ -147,7 +147,7 @@ async def test_unlock_sends_challenge_once(hass, pc):
     await add_pc(hass, pc)
     await hass.services.async_call("button", "press", {"entity_id": eid(hass, "button", pc, "unlock_unlock")}, blocking=True)
     assert pc.count("GET", "/challenge") == 1 and pc.count("POST", "/unlock/unlock") == 1
-    post = [c for c in pc.calls if c[0] == "POST"][0]
+    post = [c for c in pc.calls if c[:2] == ("POST", "/unlock/unlock")][0]
     assert post[2] == {"response": hashlib.sha256(("sec" + pc.issued[-1]).encode()).hexdigest()}
     await tick(hass, 3)
 
@@ -459,7 +459,7 @@ async def test_reauth_with_new_token_and_secret_same_id(hass, pc):
     await hass.async_block_till_done()
     assert (entry.data["token"], entry.data["secret"]) == ("new-token", "new-secret")
     await hass.services.async_call("button", "press", {"entity_id": eid(hass, "button", pc, "unlock_unlock")}, blocking=True)
-    post = [c for c in pc.calls if c[0] == "POST"][-1]
+    post = [c for c in pc.calls if c[:2] == ("POST", "/unlock/unlock")][-1]
     assert post[2] == {"response": hashlib.sha256(("new-secret" + pc.issued[-1]).encode()).hexdigest()}
     await tick(hass, 3)
 

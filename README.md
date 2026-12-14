@@ -17,7 +17,7 @@ English · [Deutsch](README.de.md)
 </div>
 
 > [!IMPORTANT]
-> This integration needs the Windows program **Poltergeist 0.4 or newer** on your PC. Its repository and downloads are **not public yet**, so it is only useful if you already have Poltergeist.
+> This integration needs the Windows program **Poltergeist 0.4 or newer** on your PC (0.5 or newer for live updates; older versions keep working by polling). Its repository and downloads are **not public yet**, so it is only useful if you already have Poltergeist.
 
 > [!NOTE]
 > Texts of this integration follow the Home Assistant language (German or English). The Windows program itself (tray menu, setup) is German so far, so this README gives its labels in German with a translation.
@@ -29,6 +29,7 @@ English · [Deutsch](README.de.md)
 - One entry per PC, any number of PCs.
 - Buttons (Unlock, Lock, Sleep, Shut down, Log off, Start game), a power plan select and indicators (Locked, Game running, Reachable).
 - The PC describes itself: new add-ons on the PC show up without updating the integration.
+- With Poltergeist 0.5 or newer the PC reports locking, unlocking, sleep and start itself, so the entities are up to date at once.
 - Works while the PC is off: only "Reachable" turns off, nothing is logged as an error.
 - Change the IP address without losing the entities.
 
@@ -135,6 +136,10 @@ More cases (re-authentication, "different PC", wrong names): [docs/DETAILS.md](d
 - The connection between Home Assistant and the PC is plain **HTTP inside your local network**. Do not expose the port of the PC to the internet.
 - The PIN stays on the PC and never goes through Home Assistant. Unlocking uses a one-time challenge, so the secret never travels.
 - Code leaked? See [replacing a leaked code](docs/DETAILS.md#replacing-a-leaked-code).
+
+## Report a problem
+
+**[Report a problem](https://github.com/allmightychaos/poltergeist-ha/issues)** on GitHub. Please **never post the connection code** (it contains the token and the secret); remove it from logs and screenshots first.
 
 ## License
 

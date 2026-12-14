@@ -79,7 +79,7 @@ async def test_real_host(capsys):
             await wait_for_host(client)
 
             info = await client.info()
-            assert re.fullmatch("[0-9a-f]{32}", info["id"]) and info["version"] == "0.4.1"
+            assert re.fullmatch("[0-9a-f]{32}", info["id"]) and info["version"] == "0.5.0"
             assert info["name"] == os.environ["COMPUTERNAME"]
             assert all(re.fullmatch("([0-9a-f]{2}:){5}[0-9a-f]{2}", m) for m in info["mac"])
             assert info["addons"] == [
@@ -115,4 +115,62 @@ async def test_real_host(capsys):
         proc.kill()
         proc.wait()
         shutil.rmtree(addon, ignore_errors=True)
+        shutil.rmtree(data, ignore_errors=True)
+
+
+async def test_real_host_subscribe_and_report():
+    """/subscribe against the real exe, then a host restart must report "changed" to a webhook (a small server stands in for Home Assistant)."""
+    import hashlib
+
+    from aiohttp import web
+
+    pytest_socket.socket_allow_hosts(["127.0.0.1", "::1"], allow_unix_socket=True)
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        target = s.getsockname()[1]
+    data = Path(tempfile.mkdtemp())
+    (data / "config.json").write_text(json.dumps({"host": "127.0.0.1", "port": port, "token": "tok", "secret": "sec"}), encoding="utf-8")
+    received: list[tuple[str, dict]] = []
+
+    async def hook(request: web.Request) -> web.Response:
+        received.append((request.path, await request.json()))
+        return web.json_response({})
+
+    app = web.Application()
+    app.router.add_post("/api/webhook/{id}", hook)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    await web.TCPSite(runner, "localhost", target).start()  # all addresses of "localhost", whichever one the host sees
+    webhook_id = "ab" * 32
+    procs = []
+    try:
+        async with aiohttp.ClientSession(connector=aiohttp.TCPConnector(family=socket.AF_INET)) as session:  # one address: "push" belongs to the address of the request
+            client = Client(session, "localhost", "tok", "sec", port)
+            for restart in range(2):
+                procs.append(subprocess.Popen([str(EXE), "--host", "--data", str(data)], creationflags=subprocess.CREATE_NO_WINDOW))
+                await wait_for_host(client)
+                if not restart:
+                    assert (await client.status())["push"] == ""
+                    await client.subscribe(webhook_id, target)
+                    await client.subscribe(webhook_id, target)  # same again: fine
+                assert (await client.status())["push"] == hashlib.sha256(webhook_id.encode()).hexdigest()[:16]
+                if restart:
+                    for _ in range(50):
+                        if received:
+                            break
+                        await asyncio.sleep(0.1)
+                    break
+                procs[-1].kill()
+                procs[-1].wait()
+            assert received == [(f"/api/webhook/{webhook_id}", {"event": "changed"})], ((data / "webhook.json").read_text(), (data / "poltergeist.log").read_text(encoding="utf-8"))
+            with pytest.raises(api.ApiError):  # 400: invalid fields
+                await client.subscribe("zz", target)
+    finally:
+        for p in procs:
+            p.kill()
+            p.wait()
+        await runner.cleanup()
         shutil.rmtree(data, ignore_errors=True)

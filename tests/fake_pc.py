@@ -1,11 +1,13 @@
-"""Simulated PC with the contract of Poltergeist 0.4 (for tests only)."""
+"""Simulated PC with the contract of Poltergeist 0.5 (for tests only)."""
 
 from __future__ import annotations
 
 import base64
 import copy
+import asyncio
 import hashlib
 import json
+import re
 import uuid
 
 from aiohttp import web
@@ -19,7 +21,7 @@ def make_code(token: str, secret: str, port: int) -> str:
 INFO = {
     "id": "a" * 32,
     "name": "PC-ALPHA",
-    "version": "0.4.1",
+    "version": "0.5.0",
     "mac": ["aa:bb:cc:dd:ee:ff"],
     "addons": [
         {
@@ -73,7 +75,12 @@ class FakePC:
         self.old = False  # /info unknown (Poltergeist < 0.4)
         self.send_hash = True  # /status reports "info" (checksum of the description)
         self.rate_limited = False
+        self.send_push = True  # /status reports "push" (host 0.5 or newer)
+        self.subscribe_status = 200  # 404: host without /subscribe; anything else: an error
+        self.subscription: dict | None = None  # the last accepted subscription, with the address it came from
+        self.gate: asyncio.Event | None = None  # while set and not triggered, /status waits (a poll that is still running)
         self.busy = False
+        self.status_code = 200  # anything else: /status answers with this error code
         self._runner: web.AppRunner | None = None
 
     async def start(self, host: str | None = None) -> None:
@@ -110,8 +117,29 @@ class FakePC:
                 return web.json_response({"error": "not found"}, status=404)
             return web.json_response(self.info)
         if (method, path) == ("GET", "/status"):
-            body = {**self.status, "info": self.info_hash()} if self.send_hash else self.status
+            if self.gate:
+                await self.gate.wait()
+            if self.status_code != 200:
+                return web.json_response({"error": "x"}, status=self.status_code)
+            body = {**self.status, "info": self.info_hash()} if self.send_hash else dict(self.status)
+            if self.send_push and not self.old:
+                body["push"] = hashlib.sha256(self.subscription["webhook_id"].encode()).hexdigest()[:16] if self.subscription else ""
             return web.json_response(body)
+        if (method, path) == ("POST", "/subscribe"):
+            if self.old or self.subscribe_status == 404:
+                return web.json_response({"error": "not found"}, status=404)
+            valid = (
+                isinstance(body, dict)
+                and re.fullmatch("[0-9a-f]{64}", str(body.get("webhook_id")))
+                and type(body.get("port")) is int
+                and 0 < body["port"] < 65536
+            )
+            if not valid:
+                return web.json_response({"error": "bad_request"}, status=400)
+            if self.subscribe_status != 200:
+                return web.json_response({"error": "x"}, status=self.subscribe_status)
+            self.subscription = {**body, "ip": request.remote}  # the address is the one of the request, never from the body
+            return web.json_response({"status": "subscribed"})
         if (method, path) == ("GET", "/challenge"):
             self.nonce = uuid.uuid4().hex
             self.issued.append(self.nonce)
