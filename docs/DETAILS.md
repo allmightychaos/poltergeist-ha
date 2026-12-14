@@ -1,0 +1,99 @@
+# Details
+
+Back to the [README](../README.md) · [Deutsch](DETAILS.de.md)
+
+The Windows program itself is German so far, so its labels are given in German with a translation. Texts of the integration follow the Home Assistant language.
+
+## Requirements
+
+- Home Assistant 2026.8.0 or newer.
+- Poltergeist 0.4 or newer on the PC (Windows), with all add-ons updated. English function names need 0.4.1. An add-on from an older version shows up without controls until it is updated.
+- Home Assistant must be allowed to reach the PC (the Poltergeist setup asks for the address of Home Assistant and opens the firewall for it).
+
+## Installation in detail
+
+**Update the PC first:** bring Poltergeist and all add-ons to the current version (setup and the zip files of the add-ons).
+
+With HACS as a custom repository, without the button: in HACS open the menu (top right) and choose "Custom repositories", add `https://github.com/allmightychaos/poltergeist-ha` with type "Integration", search for "Poltergeist", download it and restart Home Assistant.
+
+Manually: copy the folder `custom_components/poltergeist` to the `custom_components` folder of your Home Assistant configuration, so that the result is exactly:
+
+```
+<config>/custom_components/poltergeist/manifest.json
+<config>/custom_components/poltergeist/__init__.py
+...
+```
+
+Then restart Home Assistant. For an installation by an AI agent see [INSTALL_FOR_AGENTS.md](INSTALL_FOR_AGENTS.md).
+
+## Adding a PC
+
+1. On the PC, open the Poltergeist tray menu (the ghost icon at the bottom right next to the clock) and choose **"Verbindungscode kopieren"** ("Copy connection code").
+2. In Home Assistant: Settings → Devices & services → Add integration → "Poltergeist".
+3. Enter the IP address of the PC and paste the connection code.
+4. Tick the functions you want to use. The PC appears as a device with its entities.
+
+When the PC is off, its controls are "unavailable" and only "Reachable" shows "off". That is normal and creates no log errors. A function you switched off on the PC (in the Poltergeist settings) is also unavailable for buttons and selects.
+
+### Several PCs
+
+Add the integration again with the values of the other PC. Every PC is its own entry with its own options.
+
+## Changing the IP address
+
+Open the entry, use the three dots → "Reconfigure" and enter the new IP address (the code only if it changed). The PC is recognised by its id (derived from the Windows installation, not from the Poltergeist settings file), not by the address; a different PC is refused. Home Assistant also adopts a new address by itself when DHCP shows that the known device (by its MAC address) got a new one. That only happens if the old address no longer answers and the new one reports the same id.
+
+## Options
+
+Open the entry → gear icon "Configure" to tick the functions again. Deselected entities disappear. A function the PC gets later (for example a new add-on) is offered there but is not selected at first. If the description of the PC changes (add-on updated, new version), Home Assistant fetches it by itself and reloads the entry once.
+
+## How it works
+
+Home Assistant asks the PC (`GET /status`) every **60 seconds** while it answers, and every **15 seconds** while it does not, so that "Reachable" turns on soon after the PC starts. After an action it asks again after 2, 5, 10, 20 and 30 seconds, without repeating the action. Actions are never retried automatically.
+
+The description of the PC (`GET /info`) is fetched when you add it, at start and whenever its checksum in `/status` changes. Entity IDs and unique IDs do not depend on the language; the language only changes the displayed names (restart or reload the entry after changing the language of Home Assistant). If Home Assistant runs in English, entities are named in English (`binary_sensor.gaming_pc_reachable` and so on); existing entities keep their ID.
+
+### Network cards and wake-up
+
+Some network cards wake the PC from standby when certain packets arrive. On the developer's PC (Realtek 2.5GbE, S3 standby) polling every 15 seconds did **not** wake it during about 4 minutes of standby; other cards may behave differently. If yours wakes the PC: Device Manager → Network adapters → your card → Properties → Power Management → tick "Only allow a magic packet to wake the computer".
+
+Waking the PC is not part of this integration. Use Wake-on-LAN (for example Home Assistant's `wake_on_lan` integration) with the MAC address of the PC.
+
+## Security in detail
+
+- The connection between Home Assistant and the PC is plain **HTTP inside your local network**, not encrypted. Do not expose the PC's port to the internet.
+- Every request carries a token. Anyone on your network who has the token can use the functions that need only the token (for example sleep or shut down).
+- **Unlocking** needs more: the PC hands out a one-time challenge and the integration answers it with a value calculated from a secret, so the secret itself never travels. Each challenge works once and for 30 seconds. The PIN is stored on the PC only and never goes through Home Assistant.
+- The **connection code** contains the token and the secret. Treat it like a password: do not post it, do not put it in screenshots.
+
+### Replacing a leaked code
+
+Tray → "Einstellungen…" (settings) → "Datei öffnen" (open file), change `token` and `secret` to `""` and save. Poltergeist creates new values at the next request, about a minute later at most. Then copy the new code and paste it when Home Assistant asks to re-authenticate.
+
+## Troubleshooting
+
+- **"The PC is not reachable" while adding:** check that the PC is on, that the IP address is right and that the PC allows the address of Home Assistant (the firewall rule from the Poltergeist setup).
+- **"The PC rejected the connection code":** copy a fresh code from the tray.
+- **"Poltergeist is too old":** update Poltergeist on the PC to 0.4 or newer.
+- **An add-on shows no controls:** it is from an older version; update it on the PC.
+- **Home Assistant asks to re-authenticate:** the PC has a new token (for example after a reinstall). Paste a fresh code; this works with the same entry as long as it is the same Windows installation.
+- **"The PC rejected the answer" when unlocking:** only the secret changed. Copy a new code and paste it under "Reconfigure". No re-authentication is requested in this case.
+- **"This is a different PC":** after reinstalling Windows the PC has a new id. Delete the entry and add the PC again.
+- **Wrong names after changing the language:** reload the entry or restart Home Assistant.
+
+## Removal
+
+Settings → Devices & services → Poltergeist → three dots on the entry → "Delete". The PC does not notice. To remove the integration completely, also remove it in HACS (or delete the folder `custom_components/poltergeist`) and restart Home Assistant.
+
+## Development
+
+Tests (Python 3.14 or newer, best in a virtual environment outside the repository):
+
+```
+pip install -r requirements_test.txt
+python -m pytest
+```
+
+`tests/fake_pc.py` simulates a PC with the contract of Poltergeist 0.4. `tests/test_e2e.py` (optional, Windows only) starts the real `Poltergeist.exe` as a host with its own data folder on a free localhost port; it is skipped when the executable is not built. On Windows the Home Assistant test package only runs with two placeholder modules `fcntl` and `resource` on the search path (`PYTHONPATH`); they are not used by the tests. On Linux this is not needed.
+
+The icon for HACS and Home Assistant is in `custom_components/poltergeist/brand/icon.png`.
