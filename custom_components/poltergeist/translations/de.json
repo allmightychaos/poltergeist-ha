@@ -1,0 +1,62 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PC hinzufügen",
+        "description": "Poltergeist muss auf dem PC installiert sein (ab Version 0.4, mit allen Funktionen auf dem PC aktualisiert). Wähle am Geister-Symbol unten rechts neben der Uhr \"Verbindungscode kopieren\".",
+        "data": {"host": "IP-Adresse des PCs", "code": "Verbindungscode"}
+      },
+      "addons": {
+        "title": "Funktionen wählen",
+        "description": "Welche Funktionen dieses PCs willst du in Home Assistant nutzen?",
+        "data": {"addons": "Funktionen"}
+      },
+      "reauth_confirm": {
+        "title": "Neu verbinden",
+        "description": "{name} hat die Verbindung abgelehnt. Kopiere am Geister-Symbol unten rechts neben der Uhr einen neuen Verbindungscode.",
+        "data": {"code": "Verbindungscode"}
+      },
+      "reconfigure": {
+        "title": "Adresse ändern",
+        "description": "Gib die neue IP-Adresse ein. Lass den Code leer, um den bisherigen zu behalten.",
+        "data": {"host": "IP-Adresse des PCs", "code": "Verbindungscode (optional)"}
+      }
+    },
+    "error": {
+      "invalid_host": "Das ist keine gültige IP-Adresse und kein gültiger Name.",
+      "invalid_code": "Der Verbindungscode ist ungültig. Kopiere ihn vollständig vom Geister-Symbol unten rechts neben der Uhr (er beginnt mit PG1.).",
+      "cannot_connect": "Der PC ist nicht erreichbar. Prüfe, ob er an ist, ob die Adresse stimmt und ob der PC die Adresse von Home Assistant zulässt (Firewall-Regel aus dem Poltergeist-Setup).",
+      "invalid_auth": "Der PC hat den Verbindungscode abgelehnt. Kopiere am Geister-Symbol unten rechts neben der Uhr einen frischen Code.",
+      "too_old": "Diese Poltergeist-Version ist zu alt. Aktualisiere Poltergeist auf dem PC auf 0.4 oder neuer.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Dieser PC ist schon eingerichtet.",
+      "unique_id_mismatch": "Das ist ein anderer PC. Für einen weiteren PC wähle \"Eintrag hinzufügen\". Ist es doch derselbe PC (zum Beispiel nach einer Windows-Neuinstallation), lösche diesen Eintrag und füge den PC neu hinzu.",
+      "reauth_successful": "Wieder verbunden.",
+      "reconfigure_successful": "Die Adresse wurde geändert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Funktionen wählen",
+        "data": {"addons": "Funktionen"}
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connectivity": {"name": "Erreichbar"}
+    }
+  },
+  "exceptions": {
+    "disabled": {"message": "Diese Funktion ist am PC ausgeschaltet."},
+    "rate_limited": {"message": "Der PC nimmt diese Aktion nur selten an. Versuche es später noch einmal."},
+    "bad_response": {"message": "Der PC hat die Antwort abgelehnt. Das Geheimnis hat sich vermutlich geändert: Kopiere am Geister-Symbol unten rechts neben der Uhr einen neuen Verbindungscode und füge ihn unter \"Neu konfigurieren\" ein."},
+    "rejected": {"message": "Der PC hat die Aktion abgelehnt."},
+    "busy": {"message": "Die Aktion läuft schon."},
+    "unreachable": {"message": "Der PC ist nicht erreichbar."},
+    "failed": {"message": "Der PC konnte die Aktion nicht ausführen."}
+  }
+}

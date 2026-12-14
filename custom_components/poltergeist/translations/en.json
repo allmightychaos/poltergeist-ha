@@ -1,0 +1,62 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a PC",
+        "description": "Poltergeist must be installed on the PC. Version 0.4 or newer, with all add-ons on the PC updated. At the ghost icon at the bottom right next to the clock choose \"Verbindungscode kopieren\" (copy connection code).",
+        "data": {"host": "IP address of the PC", "code": "Connection code"}
+      },
+      "addons": {
+        "title": "Choose functions",
+        "description": "Which functions of this PC do you want to use in Home Assistant?",
+        "data": {"addons": "Functions"}
+      },
+      "reauth_confirm": {
+        "title": "Connect again",
+        "description": "{name} rejected the connection. Copy a new connection code at the ghost icon at the bottom right next to the clock.",
+        "data": {"code": "Connection code"}
+      },
+      "reconfigure": {
+        "title": "Change the address",
+        "description": "Enter the new IP address. Leave the code empty to keep the current one.",
+        "data": {"host": "IP address of the PC", "code": "Connection code (optional)"}
+      }
+    },
+    "error": {
+      "invalid_host": "This is not a valid IP address or name.",
+      "invalid_code": "The connection code is not valid. Copy it completely at the ghost icon at the bottom right next to the clock (it starts with PG1.).",
+      "cannot_connect": "The PC is not reachable. Check that it is on, that the address is correct and that the PC allows the address of Home Assistant (firewall rule in the Poltergeist setup).",
+      "invalid_auth": "The PC rejected the connection code. Copy a fresh code at the ghost icon at the bottom right next to the clock.",
+      "too_old": "This version of Poltergeist is too old. Update Poltergeist on the PC to 0.4 or newer.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This PC is already set up.",
+      "unique_id_mismatch": "This is a different PC. To add another PC, use \"Add entry\". If it is the same PC after all (for example after reinstalling Windows), delete this entry and add the PC again.",
+      "reauth_successful": "Connected again.",
+      "reconfigure_successful": "The address was changed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Choose functions",
+        "data": {"addons": "Functions"}
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connectivity": {"name": "Reachable"}
+    }
+  },
+  "exceptions": {
+    "disabled": {"message": "This function is switched off on the PC."},
+    "rate_limited": {"message": "The PC accepts this action only once in a while. Try again later."},
+    "bad_response": {"message": "The PC rejected the answer. The secret has probably changed: copy a new connection code at the ghost icon at the bottom right next to the clock and enter it under \"Reconfigure\"."},
+    "rejected": {"message": "The PC rejected the action."},
+    "busy": {"message": "The action is already running."},
+    "unreachable": {"message": "The PC is not reachable."},
+    "failed": {"message": "The PC could not run the action."}
+  }
+}
