@@ -3,7 +3,7 @@
   "name": "Poltergeist",
   "codeowners": ["@allmightychaos"],
   "config_flow": true,
-  "dependencies": ["webhook"],
+  "dependencies": ["network", "webhook"],
   "dhcp": [{"registered_devices": true}],
   "documentation": "https://github.com/allmightychaos/poltergeist-ha",
   "integration_type": "device",
