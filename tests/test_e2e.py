@@ -79,7 +79,7 @@ async def test_real_host(capsys):
             await wait_for_host(client)
 
             info = await client.info()
-            assert re.fullmatch("[0-9a-f]{32}", info["id"]) and info["version"] == "0.5.0"
+            assert re.fullmatch("[0-9a-f]{32}", info["id"]) and info["version"] == "0.6.0"
             assert info["name"] == os.environ["COMPUTERNAME"]
             assert all(re.fullmatch("([0-9a-f]{2}:){5}[0-9a-f]{2}", m) for m in info["mac"])
             assert info["addons"] == [

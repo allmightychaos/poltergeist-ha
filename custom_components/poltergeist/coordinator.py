@@ -224,7 +224,7 @@ class PoltergeistCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def async_prune(self) -> None:
         """Remove entities that no longer exist according to description and selection."""
         prefix = self.info["id"]
-        wanted = {f"{prefix}_connectivity"} | {
+        wanted = {f"{prefix}_connectivity", f"{prefix}_wake"} | {
             f"{prefix}_{addon}_{key}"
             for platform in PLATFORMS
             for key, addon, _ in descriptions(self.info, self.selected, platform)
@@ -256,6 +256,13 @@ class PoltergeistCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise self._error("failed") from None
         self._cancel_refreshes()  # a new action restarts the schedule
         self._timers = [async_call_later(self.hass, s, self._refresh_job) for s in REFRESH_AFTER]
+
+    def async_woken(self) -> None:
+        """Wake-on-LAN was sent: ask every 15 s from now on (also out of the 10-minute standby wait), so "Reachable" soon follows."""
+        self._paused = False
+        self.update_interval = OFFLINE_INTERVAL
+        if self._listeners:
+            self._schedule_refresh()
 
     def _cancel_refreshes(self) -> None:
         for cancel in self._timers:

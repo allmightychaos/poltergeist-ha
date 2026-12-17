@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- New button "Power on" ("Einschalten") on every PC: Wake-on-LAN to the MAC address(es) the PC reported, as a broadcast to 255.255.255.255 (port 9) and to the broadcast address of the PC's network if it can be found. Available while the PC is off (unavailable only without a known MAC), no error if the PC already runs. After a press Home Assistant asks every 15 s (also out of the 10-minute standby wait). No new requirement: the magic packet is sent with the standard library. Existing Wake-on-LAN integrations keep working.
+- With Poltergeist 0.6 the tray entry is "Copy connection code" on an English Windows (German Windows: "Verbindungscode kopieren"); texts and documentation changed accordingly.
+- The example script uses the new button.
+
 ## 0.5.0
 
 Versions 0.2 to 0.4 were skipped on purpose: from now on Poltergeist and this integration share the major and minor version (0.5.x belongs to 0.5.x); each side counts its patch versions on its own.

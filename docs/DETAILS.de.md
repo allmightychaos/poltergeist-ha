@@ -59,7 +59,7 @@ Die Beschreibung des PCs (`GET /info`) wird beim Hinzufügen, beim Start und imm
 
 Manche Netzwerkkarten wecken den PC aus dem Standby, wenn bestimmte Pakete eintreffen. Auf dem PC des Entwicklers (Realtek 2.5GbE, Standby S3) hat die Abfrage alle 15 Sekunden den PC in rund 4 Minuten Standby **nicht** geweckt; andere Karten können sich anders verhalten. Weckt deine Karte den PC doch: Geräte-Manager → Netzwerkadapter → deine Karte → Eigenschaften → Energieverwaltung → "Nur Magic Packet kann Computer aus dem Ruhezustand aktivieren" ankreuzen.
 
-Das Aufwecken selbst gehört nicht zu dieser Integration. Nimm Wake-on-LAN (zum Beispiel die Integration `wake_on_lan` von Home Assistant) mit der MAC-Adresse des PCs.
+Jeder PC hat einen Button **"Einschalten"** (`mdi:power`, gehört zum Gerät, nicht zu einem Add-on). Er sendet ein Wake-on-LAN-Magic-Packet (UDP, Port 9) an die MAC-Adresse(n), die der PC in `/info` gemeldet hat, als Broadcast an `255.255.255.255` und, wenn die Adresse des PCs in einem Netz des Home-Assistant-Rechners liegt, auch an dessen Broadcast-Adresse. Er ist auch bei ausgeschaltetem PC verfügbar (nicht verfügbar nur, wenn keine MAC-Adresse bekannt ist) und kein Fehler, wenn der PC schon läuft. Nach dem Druck fragt Home Assistant alle 15 s, auch aus den 10 Minuten im Standby heraus, damit "Erreichbar" bald umspringt. BIOS/UEFI und Netzwerkkarte müssen Wake-on-LAN erlauben, und Home Assistant muss im selben Netz sein (ein Docker-Netz ohne Host-Netzwerk erreicht es unter Umständen nicht). Vorhandene Wake-on-LAN-Integrationen funktionieren weiter; den Button kann man einfach ignorieren.
 
 ## Sicherheit im Detail
 

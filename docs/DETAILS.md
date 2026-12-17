@@ -28,7 +28,7 @@ Then restart Home Assistant. For an installation by an AI agent see [INSTALL_FOR
 
 ## Adding a PC
 
-1. On the PC, open the Poltergeist tray menu (the ghost icon at the bottom right next to the clock) and choose **"Verbindungscode kopieren"** ("Copy connection code").
+1. On the PC, open the Poltergeist tray menu (the ghost icon at the bottom right next to the clock) and choose **"Copy connection code"** (on a German Windows or with Poltergeist before 0.6: "Verbindungscode kopieren").
 2. In Home Assistant: Settings → Devices & services → Add integration → "Poltergeist".
 3. Enter the IP address of the PC and paste the connection code.
 4. Tick the functions you want to use. The PC appears as a device with its entities.
@@ -61,7 +61,7 @@ The description of the PC (`GET /info`) is fetched when you add it, at start and
 
 Some network cards wake the PC from standby when certain packets arrive. On the developer's PC (Realtek 2.5GbE, S3 standby) polling every 15 seconds did **not** wake it during about 4 minutes of standby; other cards may behave differently. If yours wakes the PC: Device Manager → Network adapters → your card → Properties → Power Management → tick "Only allow a magic packet to wake the computer".
 
-Waking the PC is not part of this integration. Use Wake-on-LAN (for example Home Assistant's `wake_on_lan` integration) with the MAC address of the PC.
+Every PC has a button **"Power on"** (`mdi:power`, belongs to the device, not to an add-on). It sends a Wake-on-LAN magic packet (UDP, port 9) to the MAC address(es) the PC reported in `/info`, as a broadcast to `255.255.255.255` and, if the address of the PC lies in a network of Home Assistant's host, also to that network's broadcast address. It is available while the PC is off (unavailable only if no MAC address is known) and is not an error if the PC already runs. After a press Home Assistant asks every 15 s, even out of the 10-minute wait in standby, so "Reachable" soon turns on. The BIOS/UEFI and the network card must allow Wake-on-LAN, and Home Assistant must be in the same network (a Docker network without host networking may not reach it). Existing Wake-on-LAN integrations keep working; the button can simply be ignored.
 
 ## Security in detail
 

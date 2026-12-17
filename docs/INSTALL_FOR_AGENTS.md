@@ -50,7 +50,7 @@ Expected result: Home Assistant is back, and Settings → Devices & services →
 
 1. Tell the user to open this link (or Settings → Devices & services → Add integration → "Poltergeist"):
    `https://my.home-assistant.io/redirect/config_flow_start/?domain=poltergeist`
-2. Tell the user to get the code on the PC: tray menu (ghost icon next to the clock) → **"Verbindungscode kopieren"** (German, "Copy connection code"). Windows may ask for admin approval; that is theirs to confirm. The code starts with `PG1.`.
+2. Tell the user to get the code on the PC: tray menu (ghost icon next to the clock) → **"Copy connection code"** (on a German Windows or with Poltergeist before 0.6: "Verbindungscode kopieren"). Windows may ask for admin approval; that is theirs to confirm. The code starts with `PG1.`.
 3. The dialog has these fields:
 
 | Field | Content |
@@ -70,15 +70,15 @@ Expected result: a device with the PC's name appears under Settings → Devices 
 
 ## Optional: example script
 
-Waking up needs a Wake-on-LAN integration and the MAC address of the PC (ask the user). Replace the entity IDs with the real ones, and ask before adding it.
+Waking up uses the PC's "Power on" button (Wake-on-LAN; the BIOS and network card must allow it). Replace the entity IDs with the real ones, and ask before adding it.
 
 ```yaml
 script:
   pc_wake_and_game:
     alias: Wake the PC, unlock it and start the game
     sequence:
-      - action: wake_on_lan.send_magic_packet
-        data: {mac: "02:00:00:00:00:01"}
+      - action: button.press
+        target: {entity_id: button.gaming_pc_power_on}
       - wait_template: "{{ is_state('binary_sensor.gaming_pc_reachable', 'on') }}"
         timeout: "00:05:00"
         continue_on_timeout: false

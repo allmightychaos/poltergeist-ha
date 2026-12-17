@@ -20,7 +20,7 @@ English · [Deutsch](README.de.md)
 > This integration needs the Windows program **Poltergeist 0.4 or newer** on your PC (0.5 or newer for live updates; older versions keep working by polling). Its repository and downloads are **not public yet**, so it is only useful if you already have Poltergeist.
 
 > [!NOTE]
-> Texts of this integration follow the Home Assistant language (German or English). The Windows program itself (tray menu, setup) is German so far, so this README gives its labels in German with a translation.
+> Texts of this integration follow the Home Assistant language (German or English). The Windows program itself follows the language of Windows from Poltergeist 0.6 on (before that it is German only); this README gives the English labels and, where needed, the German ones.
 
 ![Poltergeist device in Home Assistant with buttons, a power plan select and indicators](docs/images/device.png)
 
@@ -37,7 +37,7 @@ English · [Deutsch](README.de.md)
 
 1. Update Poltergeist and its add-ons on the PC to the current version.
 2. [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=allmightychaos&repository=poltergeist-ha&category=integration) Download it and restart Home Assistant.
-3. On the PC, open the tray menu (ghost icon next to the clock) and choose **"Verbindungscode kopieren"** ("Copy connection code").
+3. On the PC, open the tray menu (ghost icon next to the clock) and choose **"Copy connection code"** (on a German Windows or with Poltergeist before 0.6: "Verbindungscode kopieren").
 4. [![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=poltergeist) Enter the IP address of the PC and paste the code.
 5. Tick the functions you want. Done.
 
@@ -74,20 +74,20 @@ Your agent never needs the connection code. It is a credential: you copy it and 
 | Power plan (`powerplan`) | Select "Power plan" |
 | Start Guild Wars 2 (`gw2`) | Button "Start game", indicator "Game running" |
 
-Every PC also gets "Reachable". Entity IDs start with the device name, for example `button.gaming_pc_unlock`. The list depends on the add-ons installed on the PC.
+Every PC also gets "Reachable" and a button "Power on" (Wake-on-LAN to the MAC address(es) the PC reported; it works while the PC is off, so the BIOS/UEFI and the network card must allow Wake-on-LAN; an existing Wake-on-LAN integration keeps working too). Entity IDs start with the device name, for example `button.gaming_pc_unlock`. The list depends on the add-ons installed on the PC.
 
 <details>
 <summary>Example: wake up, unlock, start the game</summary>
 
-Waking up uses a Wake-on-LAN integration (enter the MAC address of your PC). The script stops if the PC does not come up or stays locked. Unlocking is never repeated automatically.
+Waking up uses the "Power on" button. The script stops if the PC does not come up or stays locked. Unlocking is never repeated automatically.
 
 ```yaml
 script:
   pc_wake_and_game:
     alias: Wake the PC, unlock it and start the game
     sequence:
-      - action: wake_on_lan.send_magic_packet
-        data: {mac: "02:00:00:00:00:01"}
+      - action: button.press
+        target: {entity_id: button.gaming_pc_power_on}
       - wait_template: "{{ is_state('binary_sensor.gaming_pc_reachable', 'on') }}"
         timeout: "00:05:00"
         continue_on_timeout: false

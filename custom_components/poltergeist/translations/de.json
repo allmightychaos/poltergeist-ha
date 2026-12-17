@@ -46,6 +46,9 @@
     }
   },
   "entity": {
+    "button": {
+      "wake": {"name": "Einschalten"}
+    },
     "binary_sensor": {
       "connectivity": {"name": "Erreichbar"}
     }

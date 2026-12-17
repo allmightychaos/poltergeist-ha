@@ -76,20 +76,20 @@ Dein Agent braucht den Verbindungscode nie. Er ist eine Zugangsberechtigung: Du 
 | Energieplan (`powerplan`) | Auswahl "Energieplan" |
 | Guild Wars 2 starten (`gw2`) | Button "Spiel starten", Anzeige "Spiel läuft" |
 
-Jeder PC bekommt außerdem "Erreichbar". Entitäts-IDs beginnen mit dem Gerätenamen, zum Beispiel `button.gaming_pc_entsperren`. Die Liste richtet sich nach den Add-ons am PC.
+Jeder PC bekommt außerdem "Erreichbar" und einen Button "Einschalten" (Wake-on-LAN an die MAC-Adresse(n), die der PC gemeldet hat; er geht auch bei ausgeschaltetem PC, dafür muss das BIOS/UEFI und die Netzwerkkarte Wake-on-LAN erlauben; eine vorhandene Wake-on-LAN-Integration funktioniert weiter). Entitäts-IDs beginnen mit dem Gerätenamen, zum Beispiel `button.gaming_pc_entsperren`. Die Liste richtet sich nach den Add-ons am PC.
 
 <details>
 <summary>Beispiel: aufwecken, entsperren, Spiel starten</summary>
 
-Das Aufwecken bringt eine Wake-on-LAN-Integration mit (MAC-Adresse deines PCs eintragen). Das Skript bricht ab, wenn der PC nicht kommt oder gesperrt bleibt. Das Entsperren wird nie automatisch wiederholt.
+Das Aufwecken macht der Button "Einschalten". Das Skript bricht ab, wenn der PC nicht kommt oder gesperrt bleibt. Das Entsperren wird nie automatisch wiederholt.
 
 ```yaml
 script:
   pc_aufwecken_und_spiel:
     alias: PC aufwecken, entsperren und Spiel starten
     sequence:
-      - action: wake_on_lan.send_magic_packet
-        data: {mac: "02:00:00:00:00:01"}
+      - action: button.press
+        target: {entity_id: button.gaming_pc_einschalten}
       - wait_template: "{{ is_state('binary_sensor.gaming_pc_erreichbar', 'on') }}"
         timeout: "00:05:00"
         continue_on_timeout: false
