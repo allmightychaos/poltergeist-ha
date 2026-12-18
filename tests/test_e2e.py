@@ -1,7 +1,6 @@
-"""Optional: the real Poltergeist.exe as host (own data folder, free port, localhost only) against api.py.
-Skipped if the built exe or the test dummy is missing (run core\\build-native.ps1 and core\\tests\\test_native.py once).
-In host mode the exe shows no window; it is started without a console. Hidden call:
-  <python> ..\\core\\tests\\unsichtbar.py -m pytest -q"""
+"""Optional Windows test: the real Poltergeist.exe as host (own data folder, free port, localhost only) against api.py.
+Needs a built Poltergeist.exe and a small test add-on (paths as in the code below, under %USERPROFILE%\\poltergeist-build); skipped otherwise.
+In host mode the exe shows no window; it is started without a console."""
 
 import asyncio
 import ctypes
@@ -23,9 +22,9 @@ import pytest_socket
 from custom_components.poltergeist import api
 from custom_components.poltergeist.api import Client
 
-BUILD = Path(os.environ.get("USERPROFILE", "")) / "pcvalet-build"
+BUILD = Path(os.environ.get("USERPROFILE", "")) / "poltergeist-build"
 EXE = BUILD / "native" / "Poltergeist.exe"
-FAKE = BUILD / "work-test" / "fake.exe"  # test add-on from core/tests/fake_addon.cpp
+FAKE = BUILD / "work-test" / "fake.exe"  # small test add-on
 MANIFEST = {
     "title": "Attrappe", "title_en": "Dummy",
     "exe": "fake.exe",
@@ -79,7 +78,7 @@ async def test_real_host(capsys):
             await wait_for_host(client)
 
             info = await client.info()
-            assert re.fullmatch("[0-9a-f]{32}", info["id"]) and info["version"] == "0.6.0"
+            assert re.fullmatch("[0-9a-f]{32}", info["id"]) and info["version"] == "0.7.0"
             assert info["name"] == os.environ["COMPUTERNAME"]
             assert all(re.fullmatch("([0-9a-f]{2}:){5}[0-9a-f]{2}", m) for m in info["mac"])
             assert info["addons"] == [

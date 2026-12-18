@@ -49,6 +49,9 @@
     "button": {
       "wake": {"name": "Power on"}
     },
+    "update": {
+      "update": {"name": "Software"}
+    },
     "binary_sensor": {
       "connectivity": {"name": "Reachable"}
     }
@@ -59,7 +62,10 @@
     "bad_response": {"message": "The PC rejected the answer. The secret has probably changed: copy a new connection code at the ghost icon at the bottom right next to the clock and enter it under \"Reconfigure\"."},
     "rejected": {"message": "The PC rejected the action."},
     "busy": {"message": "The action is already running."},
+    "updating": {"message": "The PC is installing a Poltergeist update at the moment. Try again in a minute."},
     "unreachable": {"message": "The PC is not reachable."},
+    "no_update": {"message": "No update is available on the PC."},
+    "update_busy": {"message": "The PC is busy (an action or an update is running). Try again in a moment."},
     "failed": {"message": "The PC could not run the action."}
   }
 }

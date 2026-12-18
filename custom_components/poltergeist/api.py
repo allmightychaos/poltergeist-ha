@@ -56,6 +56,10 @@ class Busy(PoltergeistError):
     """The action is already running."""
 
 
+class Updating(Busy):
+    """409 "updating": the PC is installing a Poltergeist update and starts no actions meanwhile."""
+
+
 class ApiError(PoltergeistError):
     """Anything else unexpected."""
 
@@ -127,6 +131,8 @@ class Client:
             raise BadResponse
         if status == 403:
             raise (Disabled if error == "disabled" else Forbidden)(error)
+        if status == 409:
+            raise Updating if error == "updating" else Busy
         if status == 404:
             raise NotFound
         if status == 429:
@@ -142,6 +148,10 @@ class Client:
 
     async def status(self) -> dict[str, Any]:
         return await self._request("GET", "/status")
+
+    async def install_update(self) -> None:
+        """Ask the PC to install the update it found (Poltergeist 0.7+). Answers at once; the work goes on at the PC. NotFound: none known; Busy: action or update running."""
+        await self._request("POST", "/update/install")
 
     async def subscribe(self, webhook_id: str, port: int) -> None:
         """Ask the PC to report to this webhook (at the address this request comes from). NotFound: old host."""

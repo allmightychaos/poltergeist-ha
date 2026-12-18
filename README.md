@@ -17,7 +17,7 @@ English · [Deutsch](README.de.md)
 </div>
 
 > [!IMPORTANT]
-> This integration needs the Windows program **Poltergeist 0.4 or newer** on your PC (0.5 or newer for live updates; older versions keep working by polling). Its repository and downloads are **not public yet**, so it is only useful if you already have Poltergeist.
+> This integration needs the Windows program **Poltergeist 0.4 or newer** on your PC (0.5 or newer for live updates; older versions keep working by polling). Install Poltergeist from the releases at [github.com/allmightychaos/poltergeist](https://github.com/allmightychaos/poltergeist/releases).
 
 > [!NOTE]
 > Texts of this integration follow the Home Assistant language (German or English). The Windows program itself follows the language of Windows from Poltergeist 0.6 on (before that it is German only); this README gives the English labels and, where needed, the German ones.
@@ -27,7 +27,7 @@ English · [Deutsch](README.de.md)
 ## Features
 
 - One entry per PC, any number of PCs.
-- Buttons (Unlock, Lock, Sleep, Shut down, Log off, Start game), a power plan select and indicators (Locked, Game running, Reachable).
+- Buttons (Unlock, Lock, Sleep, Shut down, Log off, Start game), a power plan select, indicators (Locked, Game running, Reachable) and, with Poltergeist 0.7 or newer, an update entity ("Software") that installs Poltergeist updates on the PC.
 - The PC describes itself: new add-ons on the PC show up without updating the integration.
 - With Poltergeist 0.5 or newer the PC reports locking, unlocking, sleep and start itself, so the entities are up to date at once.
 - Works while the PC is off: only "Reachable" turns off, nothing is logged as an error.
@@ -74,7 +74,7 @@ Your agent never needs the connection code. It is a credential: you copy it and 
 | Power plan (`powerplan`) | Select "Power plan" |
 | Start Guild Wars 2 (`gw2`) | Button "Start game", indicator "Game running" |
 
-Every PC also gets "Reachable" and a button "Power on" (Wake-on-LAN to the MAC address(es) the PC reported; it works while the PC is off, so the BIOS/UEFI and the network card must allow Wake-on-LAN; an existing Wake-on-LAN integration keeps working too). Entity IDs start with the device name, for example `button.gaming_pc_unlock`. The list depends on the add-ons installed on the PC.
+With Poltergeist 0.7 or newer every PC also has an update entity "Software" (installed and latest version, release notes, "Install"; the PC only installs a signed, higher version, and only on your click). Every PC also gets "Reachable" and a button "Power on" (Wake-on-LAN to the MAC address(es) the PC reported; it works while the PC is off, so the BIOS/UEFI and the network card must allow Wake-on-LAN; an existing Wake-on-LAN integration keeps working too). Entity IDs start with the device name, for example `button.gaming_pc_unlock`. The list depends on the add-ons installed on the PC.
 
 <details>
 <summary>Example: wake up, unlock, start the game</summary>

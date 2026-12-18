@@ -17,10 +17,10 @@
 </div>
 
 > [!IMPORTANT]
-> Die Integration braucht das Windows-Programm **Poltergeist ab 0.4** auf deinem PC (ab 0.5 für sofort aktuelle Anzeigen; ältere Fassungen laufen weiter per Abfrage). Dessen Repository und Downloads sind **noch nicht öffentlich**; nützlich ist sie also nur, wenn du Poltergeist schon hast.
+> Die Integration braucht das Windows-Programm **Poltergeist ab 0.4** auf deinem PC (ab 0.5 für sofort aktuelle Anzeigen; ältere Fassungen laufen weiter per Abfrage). Installiere Poltergeist von den Releases unter [github.com/allmightychaos/poltergeist](https://github.com/allmightychaos/poltergeist/releases).
 
 > [!NOTE]
-> Die Texte der Integration folgen der Sprache von Home Assistant (Deutsch oder Englisch). Das Windows-Programm selbst (Tray-Menü, Setup) ist bisher Deutsch; seine Beschriftungen stehen hier im Original.
+> Die Texte der Integration folgen der Sprache von Home Assistant (Deutsch oder Englisch). Das Windows-Programm selbst (Tray-Menü, Setup) folgt ab Poltergeist 0.6 der Sprache von Windows (davor nur Deutsch); diese README nennt die deutschen Beschriftungen und, wo nötig, die englischen.
 
 ![Poltergeist-Gerät in Home Assistant mit Buttons, Energieplan-Auswahl und Anzeigen](docs/images/device.png)
 
@@ -29,7 +29,7 @@
 ## Funktionen
 
 - Ein Eintrag je PC, beliebig viele PCs.
-- Buttons (Entsperren, Sperren, Energiesparmodus, Herunterfahren, Abmelden, Spiel starten), eine Energieplan-Auswahl und Anzeigen (Gesperrt, Spiel läuft, Erreichbar).
+- Buttons (Entsperren, Sperren, Energiesparmodus, Herunterfahren, Abmelden, Spiel starten), eine Energieplan-Auswahl, Anzeigen (Gesperrt, Spiel läuft, Erreichbar) und mit Poltergeist ab 0.7 eine Update-Entität ("Programm"), die Poltergeist-Updates am PC installiert.
 - Der PC beschreibt sich selbst: Neue Add-ons am PC erscheinen ohne Update der Integration.
 - Mit Poltergeist ab 0.5 meldet der PC Sperren, Entsperren, Standby und Start selbst, die Entitäten sind sofort aktuell.
 - Funktioniert bei ausgeschaltetem PC: Nur "Erreichbar" geht auf "Aus", es gibt keine Fehler im Protokoll.
@@ -39,7 +39,7 @@
 
 1. Poltergeist und seine Add-ons am PC auf die aktuelle Fassung bringen.
 2. [![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=allmightychaos&repository=poltergeist-ha&category=integration) Herunterladen und Home Assistant neu starten.
-3. Am PC das Tray-Menü öffnen (Geister-Symbol neben der Uhr) und **"Verbindungscode kopieren"** wählen.
+3. Am PC das Tray-Menü öffnen (Geister-Symbol neben der Uhr) und **"Verbindungscode kopieren"** (auf englischem Windows: "Copy connection code") wählen.
 4. [![Integration hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=poltergeist) IP-Adresse des PCs eintragen und den Code einfügen.
 5. Funktionen ankreuzen. Fertig.
 
@@ -76,7 +76,7 @@ Dein Agent braucht den Verbindungscode nie. Er ist eine Zugangsberechtigung: Du 
 | Energieplan (`powerplan`) | Auswahl "Energieplan" |
 | Guild Wars 2 starten (`gw2`) | Button "Spiel starten", Anzeige "Spiel läuft" |
 
-Jeder PC bekommt außerdem "Erreichbar" und einen Button "Einschalten" (Wake-on-LAN an die MAC-Adresse(n), die der PC gemeldet hat; er geht auch bei ausgeschaltetem PC, dafür muss das BIOS/UEFI und die Netzwerkkarte Wake-on-LAN erlauben; eine vorhandene Wake-on-LAN-Integration funktioniert weiter). Entitäts-IDs beginnen mit dem Gerätenamen, zum Beispiel `button.gaming_pc_entsperren`. Die Liste richtet sich nach den Add-ons am PC.
+Mit Poltergeist ab 0.7 hat jeder PC außerdem eine Update-Entität "Programm" (installierte und neueste Version, Versionshinweise, "Installieren"; der PC installiert nur eine signierte, höhere Version und nur auf deinen Klick). Jeder PC bekommt außerdem "Erreichbar" und einen Button "Einschalten" (Wake-on-LAN an die MAC-Adresse(n), die der PC gemeldet hat; er geht auch bei ausgeschaltetem PC, dafür muss das BIOS/UEFI und die Netzwerkkarte Wake-on-LAN erlauben; eine vorhandene Wake-on-LAN-Integration funktioniert weiter). Entitäts-IDs beginnen mit dem Gerätenamen, zum Beispiel `button.gaming_pc_entsperren`. Die Liste richtet sich nach den Add-ons am PC.
 
 <details>
 <summary>Beispiel: aufwecken, entsperren, Spiel starten</summary>

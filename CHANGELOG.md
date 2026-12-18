@@ -1,5 +1,14 @@
 # Changelog
 
+This changelog is maintained with AI assistance, based on the author's changes.
+
+## 0.7.0
+
+- New update entity per PC ("Software"; German "Programm"): shows the installed and the latest Poltergeist version of the PC, links the release notes and has an "Install" button that asks the PC to install its checked update (`POST /update/install`; the PC answers at once and does the work in the background). The entity shows "in progress" until the PC answers again (usually with the new version) or reports a failure or rollback; it stays available while the PC restarts. A refusal ("busy", "no update") is shown as an error. Needs **Poltergeist 0.7 or newer**; with older versions there is no update entity, and while 0.7 does not report an update the entity is unavailable. Updating the integration itself stays with HACS.
+- Poltergeist 0.7 installs only on a click (here or in its tray menu), never by itself.
+- While the PC installs an update it refuses actions with `409 "updating"`; Home Assistant shows a text of its own for it ("The PC is installing a Poltergeist update at the moment. Try again in a minute.", German too) instead of "already running".
+- The update entity also stops showing "in progress" when the PC reports a result that is newer than the one it had at the click, even if the install was so short that "installing" was never seen between two polls (for example a failed signature check).
+
 ## 0.6.0
 
 - New button "Power on" ("Einschalten") on every PC: Wake-on-LAN to the MAC address(es) the PC reported, as a broadcast to 255.255.255.255 (port 9) and to the broadcast address of the PC's network if it can be found. Available while the PC is off (unavailable only without a known MAC), no error if the PC already runs. After a press Home Assistant asks every 15 s (also out of the 10-minute standby wait). No new requirement: the magic packet is sent with the standard library. Existing Wake-on-LAN integrations keep working.

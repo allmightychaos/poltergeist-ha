@@ -7,7 +7,7 @@ The Windows program itself is German so far, so its labels are given in German w
 ## Requirements
 
 - Home Assistant 2026.8.0 or newer.
-- Poltergeist 0.4 or newer on the PC (Windows), with all add-ons updated. English function names need 0.4.1, and 0.5 is needed for live updates (the PC reports changes itself; older versions are polled). An add-on from an older version shows up without controls until it is updated.
+- Poltergeist 0.4 or newer on the PC (Windows; 0.7 or newer for the update entity), with all add-ons updated. English function names need 0.4.1, and 0.5 is needed for live updates (the PC reports changes itself; older versions are polled). An add-on from an older version shows up without controls until it is updated.
 - Home Assistant must be allowed to reach the PC (the Poltergeist setup asks for the address of Home Assistant and opens the firewall for it).
 
 ## Installation in detail
@@ -43,6 +43,10 @@ Add the integration again with the values of the other PC. Every PC is its own e
 
 Open the entry, use the three dots → "Reconfigure" and enter the new IP address (the code only if it changed). The PC is recognised by its id (derived from the Windows installation, not from the Poltergeist settings file), not by the address; a different PC is refused. Home Assistant also adopts a new address by itself when DHCP shows that the known device (by its MAC address) got a new one. That only happens if the old address no longer answers and the new one reports the same id.
 
+## Updating Poltergeist from Home Assistant
+
+With Poltergeist 0.7 or newer every PC has an update entity ("Software"). The PC checks the GitHub releases once a day and reports the result with every poll; the entity shows the installed and the latest version and links the release notes. **Install** asks the PC to install the update (`POST /update/install`): it only installs a signed, higher version, replaces the program and the installed add-ons and restarts itself. This takes about a minute; "Reachable" turns off briefly and the entity shows "in progress" until the PC is back. If the new version does not start within 60 seconds, the PC puts the old one back (the entity then shows the old version again). A PC with a running action or update answers "busy" and nothing happens. Poltergeist never updates by itself.
+
 ## Options
 
 Open the entry → gear icon "Configure" to tick the functions again. Deselected entities disappear. A function the PC gets later (for example a new add-on) is offered there but is not selected at first. If the description of the PC changes (add-on updated, new version), Home Assistant fetches it by itself and reloads the entry once.
@@ -59,7 +63,7 @@ The description of the PC (`GET /info`) is fetched when you add it, at start and
 
 ### Network cards and wake-up
 
-Some network cards wake the PC from standby when certain packets arrive. On the developer's PC (Realtek 2.5GbE, S3 standby) polling every 15 seconds did **not** wake it during about 4 minutes of standby; other cards may behave differently. If yours wakes the PC: Device Manager → Network adapters → your card → Properties → Power Management → tick "Only allow a magic packet to wake the computer".
+Some network cards wake the PC from standby when certain packets arrive. On one test PC (S3 standby) polling every 15 seconds did **not** wake it during about 4 minutes of standby; other cards may behave differently. If yours wakes the PC: Device Manager → Network adapters → your card → Properties → Power Management → tick "Only allow a magic packet to wake the computer".
 
 Every PC has a button **"Power on"** (`mdi:power`, belongs to the device, not to an add-on). It sends a Wake-on-LAN magic packet (UDP, port 9) to the MAC address(es) the PC reported in `/info`, as a broadcast to `255.255.255.255` and, if the address of the PC lies in a network of Home Assistant's host, also to that network's broadcast address. It is available while the PC is off (unavailable only if no MAC address is known) and is not an error if the PC already runs. After a press Home Assistant asks every 15 s, even out of the 10-minute wait in standby, so "Reachable" soon turns on. The BIOS/UEFI and the network card must allow Wake-on-LAN, and Home Assistant must be in the same network (a Docker network without host networking may not reach it). Existing Wake-on-LAN integrations keep working; the button can simply be ignored.
 
@@ -98,6 +102,6 @@ pip install -r requirements_test.txt
 python -m pytest
 ```
 
-`tests/fake_pc.py` simulates a PC with the contract of Poltergeist 0.5. `tests/test_e2e.py` (optional, Windows only) starts the real `Poltergeist.exe` as a host with its own data folder on a free localhost port; it is skipped when the executable is not built. On Windows the Home Assistant test package only runs with two placeholder modules `fcntl` and `resource` on the search path (`PYTHONPATH`); they are not used by the tests. On Linux this is not needed.
+`tests/fake_pc.py` simulates a PC with the contract of Poltergeist 0.5 to 0.7. `tests/test_e2e.py` (optional, Windows only) starts the real `Poltergeist.exe` as a host with its own data folder on a free localhost port; it is skipped when the executable is not built. On Windows the Home Assistant test package only runs with two placeholder modules `fcntl` and `resource` on the search path (`PYTHONPATH`); they are not used by the tests. On Linux this is not needed.
 
 The icon for HACS and Home Assistant is in `custom_components/poltergeist/brand/icon.png`.

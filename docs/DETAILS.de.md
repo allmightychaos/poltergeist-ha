@@ -5,7 +5,7 @@ Zurück zur [README](../README.de.md) · [English](DETAILS.md)
 ## Voraussetzungen
 
 - Home Assistant 2026.8.0 oder neuer.
-- Poltergeist ab 0.4 auf dem PC (Windows), alle Add-ons aktuell. Englische Funktionsnamen brauchen 0.4.1, sofort aktuelle Anzeigen brauchen 0.5 (der PC meldet Änderungen selbst; ältere Fassungen werden abgefragt). Ein Add-on aus einer älteren Fassung zeigt Home Assistant ohne Bedienelemente, bis es aktualisiert ist.
+- Poltergeist ab 0.4 auf dem PC (Windows; die Update-Entität braucht 0.7), alle Add-ons aktuell. Englische Funktionsnamen brauchen 0.4.1, sofort aktuelle Anzeigen brauchen 0.5 (der PC meldet Änderungen selbst; ältere Fassungen werden abgefragt). Ein Add-on aus einer älteren Fassung zeigt Home Assistant ohne Bedienelemente, bis es aktualisiert ist.
 - Home Assistant muss den PC erreichen dürfen (das Poltergeist-Setup fragt nach der Adresse von Home Assistant und öffnet dafür die Firewall).
 
 ## Installation im Detail
@@ -26,7 +26,7 @@ Danach Home Assistant neu starten. Für die Einrichtung durch einen KI-Agenten s
 
 ## PC hinzufügen
 
-1. Am PC im Tray-Menü von Poltergeist (Geister-Symbol unten rechts neben der Uhr) **"Verbindungscode kopieren"** wählen.
+1. Am PC im Tray-Menü von Poltergeist (Geister-Symbol unten rechts neben der Uhr) **"Verbindungscode kopieren"** (auf englischem Windows: "Copy connection code") wählen.
 2. In Home Assistant: Einstellungen → Geräte & Dienste → Integration hinzufügen → "Poltergeist".
 3. IP-Adresse des PCs eintragen und den Verbindungscode einfügen.
 4. Ankreuzen, welche Funktionen du nutzen willst. Der PC erscheint als Gerät mit seinen Entitäten.
@@ -40,6 +40,10 @@ Noch einmal "Integration hinzufügen" mit den Werten des anderen PCs. Jeder PC i
 ## IP-Adresse ändern
 
 Eintrag → drei Punkte → "Neu konfigurieren" → neue IP eintragen (den Code nur, wenn er sich geändert hat). Wiedererkannt wird der PC an seiner Kennung (sie stammt aus der Windows-Installation, nicht aus der Poltergeist-Einstellungsdatei), nicht an der Adresse; ein anderer PC wird abgelehnt. Zusätzlich übernimmt Home Assistant eine neue Adresse selbst, wenn es per DHCP sieht, dass das bekannte Gerät (über seine MAC-Adresse) eine neue bekommen hat. Das geschieht nur, wenn die alte Adresse nicht mehr antwortet und die neue dieselbe Kennung meldet.
+
+## Poltergeist von Home Assistant aus aktualisieren
+
+Mit Poltergeist ab 0.7 hat jeder PC eine Update-Entität ("Programm"). Der PC prüft einmal am Tag die GitHub-Releases und meldet das Ergebnis bei jeder Abfrage; die Entität zeigt die installierte und die neueste Version und verlinkt die Versionshinweise. **Installieren** bittet den PC, das Update zu installieren (`POST /update/install`): Er installiert nur eine signierte, höhere Version, ersetzt das Programm und die installierten Add-ons und startet sich neu. Das dauert etwa eine Minute; "Erreichbar" geht kurz aus, und die Entität zeigt "wird installiert", bis der PC zurück ist. Startet die neue Version nicht binnen 60 Sekunden, stellt der PC die alte zurück (die Entität zeigt dann wieder die alte Version). Läuft am PC gerade eine Aktion oder ein Update, antwortet er "busy" und nichts passiert. Poltergeist aktualisiert sich nie von selbst.
 
 ## Optionen
 
@@ -57,7 +61,7 @@ Die Beschreibung des PCs (`GET /info`) wird beim Hinzufügen, beim Start und imm
 
 ### Netzwerkkarte und Aufwecken
 
-Manche Netzwerkkarten wecken den PC aus dem Standby, wenn bestimmte Pakete eintreffen. Auf dem PC des Entwicklers (Realtek 2.5GbE, Standby S3) hat die Abfrage alle 15 Sekunden den PC in rund 4 Minuten Standby **nicht** geweckt; andere Karten können sich anders verhalten. Weckt deine Karte den PC doch: Geräte-Manager → Netzwerkadapter → deine Karte → Eigenschaften → Energieverwaltung → "Nur Magic Packet kann Computer aus dem Ruhezustand aktivieren" ankreuzen.
+Manche Netzwerkkarten wecken den PC aus dem Standby, wenn bestimmte Pakete eintreffen. Auf einem Test-PC (Standby S3) hat die Abfrage alle 15 Sekunden den PC in rund 4 Minuten Standby **nicht** geweckt; andere Karten können sich anders verhalten. Weckt deine Karte den PC doch: Geräte-Manager → Netzwerkadapter → deine Karte → Eigenschaften → Energieverwaltung → "Nur Magic Packet kann Computer aus dem Ruhezustand aktivieren" ankreuzen.
 
 Jeder PC hat einen Button **"Einschalten"** (`mdi:power`, gehört zum Gerät, nicht zu einem Add-on). Er sendet ein Wake-on-LAN-Magic-Packet (UDP, Port 9) an die MAC-Adresse(n), die der PC in `/info` gemeldet hat, als Broadcast an `255.255.255.255` und, wenn die Adresse des PCs in einem Netz des Home-Assistant-Rechners liegt, auch an dessen Broadcast-Adresse. Er ist auch bei ausgeschaltetem PC verfügbar (nicht verfügbar nur, wenn keine MAC-Adresse bekannt ist) und kein Fehler, wenn der PC schon läuft. Nach dem Druck fragt Home Assistant alle 15 s, auch aus den 10 Minuten im Standby heraus, damit "Erreichbar" bald umspringt. BIOS/UEFI und Netzwerkkarte müssen Wake-on-LAN erlauben, und Home Assistant muss im selben Netz sein (ein Docker-Netz ohne Host-Netzwerk erreicht es unter Umständen nicht). Vorhandene Wake-on-LAN-Integrationen funktionieren weiter; den Button kann man einfach ignorieren.
 
@@ -96,6 +100,6 @@ pip install -r requirements_test.txt
 python -m pytest
 ```
 
-`tests/fake_pc.py` stellt einen PC mit dem Vertrag von Poltergeist 0.5 nach. `tests/test_e2e.py` (optional, nur Windows) startet die echte `Poltergeist.exe` als Host mit eigenem Datenordner auf einem freien localhost-Port; ohne gebaute exe wird es übersprungen. Unter Windows läuft das HA-Testpaket nur mit zwei Platzhaltermodulen `fcntl` und `resource` im Suchpfad (`PYTHONPATH`); sie werden von den Tests nicht benutzt. Auf Linux entfällt das.
+`tests/fake_pc.py` stellt einen PC mit dem Vertrag von Poltergeist 0.5 bis 0.7 nach. `tests/test_e2e.py` (optional, nur Windows) startet die echte `Poltergeist.exe` als Host mit eigenem Datenordner auf einem freien localhost-Port; ohne gebaute exe wird es übersprungen. Unter Windows läuft das HA-Testpaket nur mit zwei Platzhaltermodulen `fcntl` und `resource` im Suchpfad (`PYTHONPATH`); sie werden von den Tests nicht benutzt. Auf Linux entfällt das.
 
 Das Symbol für HACS und Home Assistant liegt in `custom_components/poltergeist/brand/icon.png`.

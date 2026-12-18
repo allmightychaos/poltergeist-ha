@@ -1,4 +1,4 @@
-"""Simulated PC with the contract of Poltergeist 0.5 (for tests only)."""
+"""Simulated PC with the contract of Poltergeist 0.5 to 0.7 (for tests only)."""
 
 from __future__ import annotations
 
@@ -80,6 +80,9 @@ class FakePC:
         self.subscription: dict | None = None  # the last accepted subscription, with the address it came from
         self.gate: asyncio.Event | None = None  # while set and not triggered, /status waits (a poll that is still running)
         self.busy = False
+        self.updating = False  # the PC installs an update: actions answer 409 "updating"
+        self.update: dict | None = None  # Poltergeist 0.7: "update" in /status
+        self.install_status = 202  # answer of POST /update/install: 202, 409 (busy), 404 (nothing to install)
         self.status_code = 200  # anything else: /status answers with this error code
         self._runner: web.AppRunner | None = None
 
@@ -124,7 +127,15 @@ class FakePC:
             body = {**self.status, "info": self.info_hash()} if self.send_hash else dict(self.status)
             if self.send_push and not self.old:
                 body["push"] = hashlib.sha256(self.subscription["webhook_id"].encode()).hexdigest()[:16] if self.subscription else ""
+            if self.update is not None and not self.old:
+                body["update"] = self.update
             return web.json_response(body)
+        if (method, path) == ("POST", "/update/install"):
+            if self.old or self.update is None:
+                return web.json_response({"error": "not found"}, status=404)
+            if self.install_status != 202:
+                return web.json_response({"error": {404: "no_update", 409: "busy"}.get(self.install_status, "x")}, status=self.install_status)
+            return web.json_response({"status": "started"}, status=202)
         if (method, path) == ("POST", "/subscribe"):
             if self.old or self.subscribe_status == 404:
                 return web.json_response({"error": "not found"}, status=404)
@@ -160,6 +171,8 @@ class FakePC:
             expected = hashlib.sha256((self.secret + (nonce or "")).encode()).hexdigest()
             if not nonce or (body or {}).get("response") != expected:
                 return web.json_response({"error": "bad_response"}, status=403)
+        if self.updating:
+            return web.json_response({"error": "updating"}, status=409)
         if self.busy:
             return web.json_response({"status": "busy"})
         if (parts[0], parts[1]) == ("powerplan", "set"):

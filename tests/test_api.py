@@ -109,6 +109,10 @@ async def test_errors(pc, client):
     pc.busy = True
     with pytest.raises(api.Busy):
         await client.action("powerplan", "set", None, {"plan": "saver"})
+    pc.busy, pc.updating = False, True
+    with pytest.raises(api.Updating):  # still a Busy for old callers
+        await client.action("powerplan", "set", None, {"plan": "saver"})
+    pc.updating = False
     with pytest.raises(api.NotFound):
         await client.action("nope", "x")
     pc.old = True

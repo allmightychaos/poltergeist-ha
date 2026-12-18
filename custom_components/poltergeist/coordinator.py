@@ -30,13 +30,14 @@ from .api import (
     NotFound,
     PoltergeistError,
     RateLimited,
+    Updating,
 )
 from .const import CONF_ADDONS, CONF_HASH, CONF_INFO, CONF_PORT, CONF_SECRET, CONF_TOKEN, CONF_WEBHOOK, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
 OFFLINE: dict[str, Any] = {"online": False, "plugins": {}, "busy": []}
-PLATFORMS = ["binary_sensor", "button", "select"]
+PLATFORMS = ["binary_sensor", "button", "select", "update"]
 ONLINE_INTERVAL = timedelta(seconds=60)
 OFFLINE_INTERVAL = timedelta(seconds=15)  # a PC that was switched on should soon show as reachable
 PAUSE_INTERVAL = timedelta(minutes=10)  # while the PC sleeps: fallback in case the report after waking up is lost
@@ -47,6 +48,15 @@ EVENTS = ("changed", "suspend", "shutdown")  # what the PC reports to the webhoo
 def _plain(info: dict[str, Any]) -> dict[str, Any]:
     """Description without "enabled" (on/off at the PC changes neither entities nor device)."""
     return {**info, "addons": [{k: v for k, v in a.items() if k != "enabled"} for a in info.get("addons", [])]}
+
+
+def supports_update(info: dict[str, Any]) -> bool:
+    """Poltergeist 0.7 and newer can update itself (/update/install)."""
+    try:
+        parts = tuple(int(p) for p in str(info.get("version", "")).split("-")[0].split(".")[:2])
+    except ValueError:
+        return False
+    return parts >= (0, 7)
 
 
 def title_of(hass: HomeAssistant, spec: dict[str, Any], key: str) -> str:
@@ -147,7 +157,8 @@ class PoltergeistCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return self.data or OFFLINE
         self._paused = False  # every successful answer switches polling on again
         self.update_interval = ONLINE_INTERVAL
-        return {"online": True, "plugins": status.get("plugins", {}), "busy": status.get("busy", [])}
+        update = status.get("update")  # only with Poltergeist 0.7 or newer
+        return {"online": True, "plugins": status.get("plugins", {}), "busy": status.get("busy", []), "update": update if isinstance(update, dict) else None}
 
     async def _async_subscribe(self, status: dict[str, Any]) -> None:
         """Let the PC report to our webhook, if it supports that and does not know it yet. Never fails a poll."""
@@ -224,7 +235,7 @@ class PoltergeistCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def async_prune(self) -> None:
         """Remove entities that no longer exist according to description and selection."""
         prefix = self.info["id"]
-        wanted = {f"{prefix}_connectivity", f"{prefix}_wake"} | {
+        wanted = {f"{prefix}_connectivity", f"{prefix}_wake"} | ({f"{prefix}_update"} if supports_update(self.info) else set()) | {
             f"{prefix}_{addon}_{key}"
             for platform in PLATFORMS
             for key, addon, _ in descriptions(self.info, self.selected, platform)
@@ -248,6 +259,8 @@ class PoltergeistCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise self._error("rejected") from None
         except RateLimited:
             raise self._error("rate_limited") from None
+        except Updating:
+            raise self._error("updating") from None
         except Busy:
             raise self._error("busy") from None
         except CannotConnect:
@@ -255,6 +268,23 @@ class PoltergeistCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except (NotFound, ApiError):
             raise self._error("failed") from None
         self._cancel_refreshes()  # a new action restarts the schedule
+        self._timers = [async_call_later(self.hass, s, self._refresh_job) for s in REFRESH_AFTER]
+
+    async def async_install_update(self) -> None:
+        """Ask the PC to install its update (one attempt) and poll again soon after."""
+        try:
+            await self.client.install_update()
+        except Busy:
+            raise self._error("update_busy") from None
+        except NotFound:
+            raise self._error("no_update") from None
+        except Forbidden:
+            raise self._error("rejected") from None
+        except CannotConnect:
+            raise self._error("unreachable") from None
+        except (ApiError, RateLimited):
+            raise self._error("failed") from None
+        self._cancel_refreshes()
         self._timers = [async_call_later(self.hass, s, self._refresh_job) for s in REFRESH_AFTER]
 
     def async_woken(self) -> None:

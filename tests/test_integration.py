@@ -165,7 +165,7 @@ async def test_wrong_secret_is_rejected_without_retry(hass, pc):
     assert pc.count("GET", "/challenge") == 1 and pc.count("POST", "/unlock/unlock") == 1
 
 
-@pytest.mark.parametrize(("flag", "key"), [("rate_limited", "rate_limited"), ("busy", "busy")])
+@pytest.mark.parametrize(("flag", "key"), [("rate_limited", "rate_limited"), ("busy", "busy"), ("updating", "updating")])
 async def test_action_errors(hass, pc, flag, key):
     await add_pc(hass, pc)
     setattr(pc, flag, True)

@@ -1,12 +1,12 @@
 # Installing Poltergeist: guide for AI agents
 
-You are an AI agent and your user asked you to set up the Home Assistant integration **Poltergeist**. It controls a Windows PC (unlock, lock, sleep, shut down, power plan, start a game). Read this whole file first, then work through the steps in order. Do not skip checks.
+You are an AI agent and your user asked you to set up the Home Assistant integration **Poltergeist**. It controls a Windows PC (unlock, lock, sleep, shut down, power plan, start a game, update Poltergeist). Read this whole file first, then work through the steps in order. Do not skip checks.
 
 ## Rules (read first)
 
 1. **The connection code is a credential.** The user copies it from the PC and enters it **themselves** in the Home Assistant dialog. Never ask for it in chat. Never print, log or store it (no file, no shell history, no note, no API call from you). If the user pastes it to you anyway, do not repeat it, and tell them to replace it afterwards (see [Replacing a leaked code](DETAILS.md#replacing-a-leaked-code)).
 2. **Windows admin prompts, the PIN and antivirus exceptions are for the user only.** Never enter a PIN or a password. Never create antivirus or firewall exceptions on the PC.
-3. **Never press Unlock, Sleep, Lock, Log off or Shut down as a test** without asking the user first. They affect a real PC (it may be in use).
+3. **Never press Unlock, Sleep, Lock, Log off, Shut down or Power on, and never install the update ("Install" on the update entity), as a test** without asking the user first. They affect a real PC (it may be in use); Power on wakes it, and the update restarts the Poltergeist program on the PC.
 4. **Never retry Unlock automatically.** Wrong attempts can lock Windows Hello. If an unlock fails, stop and report.
 5. **Do not expose the port of the PC (default 8766) to the internet.** The connection is plain HTTP for the local network only. No port forwarding, no reverse proxy.
 6. **Ask before restarting Home Assistant.** A restart interrupts automations.
@@ -18,7 +18,7 @@ You are an AI agent and your user asked you to set up the Home Assistant integra
 |---|---|---|---|
 | 1 | Home Assistant 2026.8.0 or newer | `ha core info` (HAOS/Supervised), or `GET /api/config` and read `version`, or Settings → About | version >= 2026.8.0. If older: stop, tell the user to update Home Assistant. |
 | 2 | You can write to the `custom_components` folder | Locate the config folder (`/config` on Home Assistant OS, the folder containing `configuration.yaml` elsewhere). List `<config>/custom_components/` (create it if missing). | Folder exists and is writable. |
-| 3 | The Windows program Poltergeist 0.4 or newer runs on the PC | Ask the user: "Is Poltergeist 0.4 or newer installed on the PC, with the add-ons you want?" It is not public yet; you cannot install it for them. | User says yes. If not, stop. |
+| 3 | The Windows program Poltergeist 0.4 or newer runs on the PC | Ask the user: "Is Poltergeist 0.4 or newer installed on the PC, with the add-ons you want?" It is available from the releases at https://github.com/allmightychaos/poltergeist/releases; the user installs it (it needs admin approval on the PC), you cannot do it for them. | User says yes. If not, stop. |
 | 4 | The PC is on and Home Assistant can reach it | From the **Home Assistant host** (not your own machine, the PC only allows Home Assistant's address): `curl -s -o /dev/null -w "%{http_code}" http://<pc-ip>:8766/status` | `403` (answered, token missing) or `200`. No answer or timeout: PC off, wrong IP, or firewall. Ask the user to check. Do not send any token. |
 | 5 | HACS is installed (only for the HACS route) | Settings → Devices & services shows "HACS", or `<config>/custom_components/hacs/` exists | Present. Otherwise use the manual route. |
 
@@ -36,7 +36,7 @@ The port is normally 8766 but is part of the connection code; ask the user for t
 
 ### Route B: manual
 
-1. Get the repository `https://github.com/allmightychaos/poltergeist-ha` (release archive or `git clone`). While it is private, the user must give you access or the files.
+1. Get the repository `https://github.com/allmightychaos/poltergeist-ha` (release archive or `git clone`).
 2. Copy only the folder `custom_components/poltergeist` to `<config>/custom_components/poltergeist`.
 3. Expected result: `<config>/custom_components/poltergeist/manifest.json` and `__init__.py` exist directly in that folder (not one folder deeper).
 
@@ -64,9 +64,9 @@ Expected result: a device with the PC's name appears under Settings → Devices 
 
 ## Step 4: verify (read only)
 
-- Entities exist. With `GET /api/states` or Developer tools → States, look for entity IDs starting with the device name, for example `binary_sensor.gaming_pc_reachable`, `binary_sensor.gaming_pc_locked`, `button.gaming_pc_unlock`, `select.gaming_pc_power_plan` (names follow the Home Assistant language, German names look like `button.gaming_pc_entsperren`).
+- Entities exist. With `GET /api/states` or Developer tools → States, look for entity IDs starting with the device name, for example `binary_sensor.gaming_pc_reachable`, `binary_sensor.gaming_pc_locked`, `button.gaming_pc_unlock`, `select.gaming_pc_power_plan`, and with Poltergeist 0.7 or newer `update.gaming_pc_software` (German: "Programm") (names follow the Home Assistant language, German names look like `button.gaming_pc_entsperren`).
 - **"Reachable" (`binary_sensor.<device>_reachable`) is `on`** while the PC is on. When the PC is off it is `off` and all other entities are `unavailable`. That is normal.
-- Do **not** press any button to test (see rule 3). If the user wants a test, ask which one and wait for a yes.
+- Do **not** press any button or the update's "Install" to test (see rule 3). If the user wants a test, ask which one and wait for a yes.
 
 ## Optional: example script
 

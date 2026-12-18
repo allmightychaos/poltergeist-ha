@@ -49,6 +49,9 @@
     "button": {
       "wake": {"name": "Einschalten"}
     },
+    "update": {
+      "update": {"name": "Programm"}
+    },
     "binary_sensor": {
       "connectivity": {"name": "Erreichbar"}
     }
@@ -59,7 +62,10 @@
     "bad_response": {"message": "Der PC hat die Antwort abgelehnt. Das Geheimnis hat sich vermutlich geändert: Kopiere am Geister-Symbol unten rechts neben der Uhr einen neuen Verbindungscode und füge ihn unter \"Neu konfigurieren\" ein."},
     "rejected": {"message": "Der PC hat die Aktion abgelehnt."},
     "busy": {"message": "Die Aktion läuft schon."},
+    "updating": {"message": "Der PC installiert gerade ein Update von Poltergeist. Versuche es in einer Minute noch einmal."},
     "unreachable": {"message": "Der PC ist nicht erreichbar."},
+    "no_update": {"message": "Auf dem PC ist kein Update verfügbar."},
+    "update_busy": {"message": "Der PC ist beschäftigt (eine Aktion oder ein Update läuft). Versuche es gleich noch einmal."},
     "failed": {"message": "Der PC konnte die Aktion nicht ausführen."}
   }
 }
