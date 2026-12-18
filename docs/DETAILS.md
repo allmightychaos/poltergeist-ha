@@ -45,7 +45,7 @@ Open the entry, use the three dots → "Reconfigure" and enter the new IP addres
 
 ## Updating Poltergeist from Home Assistant
 
-With Poltergeist 0.7 or newer every PC has an update entity ("Software"). The PC checks the GitHub releases once a day and reports the result with every poll; the entity shows the installed and the latest version and links the release notes. **Install** asks the PC to install the update (`POST /update/install`): it only installs a signed, higher version, replaces the program and the installed add-ons and restarts itself. This takes about a minute; "Reachable" turns off briefly and the entity shows "in progress" until the PC is back. If the new version does not start within 60 seconds, the PC puts the old one back (the entity then shows the old version again). A PC with a running action or update answers "busy" and nothing happens. Poltergeist never updates by itself.
+With Poltergeist 0.7 or newer every PC has an update entity ("Software"). The PC checks the GitHub releases once a day and reports the result with every poll; the entity shows the installed and the latest version and links the release notes. **Install** asks the PC to install the update (`POST /update/install`): it only installs a signed, higher version, replaces the program and the installed add-ons and restarts itself. This takes about a minute; "Reachable" turns off briefly and the entity shows "in progress" until the PC is back. If the new version does not start within 60 seconds, the PC puts the old one back (the entity then shows the old version again). A PC with a running action or update answers "busy" and nothing happens. A second click within 60 seconds is refused. Poltergeist never updates by itself.
 
 ## Options
 
@@ -87,6 +87,10 @@ Tray → "Einstellungen…" (settings) → "Datei öffnen" (open file), change `
 - **Home Assistant asks to re-authenticate:** the PC has a new token (for example after a reinstall). Paste a fresh code; this works with the same entry as long as it is the same Windows installation.
 - **"The PC rejected the answer" when unlocking:** only the secret changed. Copy a new code and paste it under "Reconfigure". No re-authentication is requested in this case.
 - **"This is a different PC":** after reinstalling Windows the PC has a new id. Delete the entry and add the PC again.
+- **"The PC is installing a Poltergeist update at the moment":** the PC installs an update and blocks actions for a short while. Wait about a minute.
+- **"The PC is busy (an action or an update is running)":** the PC did not start the installation because something else is running. Try again in a moment.
+- **"No update is available on the PC":** the PC knows no newer, installable version. It checks the releases once a day.
+- **"The PC accepts this action only once in a while" when installing:** a second click within 60 seconds. Wait and try again.
 - **Wrong names after changing the language:** reload the entry or restart Home Assistant.
 
 ## Removal

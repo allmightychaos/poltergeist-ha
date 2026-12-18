@@ -6,7 +6,7 @@ You are an AI agent and your user asked you to set up the Home Assistant integra
 
 1. **The connection code is a credential.** The user copies it from the PC and enters it **themselves** in the Home Assistant dialog. Never ask for it in chat. Never print, log or store it (no file, no shell history, no note, no API call from you). If the user pastes it to you anyway, do not repeat it, and tell them to replace it afterwards (see [Replacing a leaked code](DETAILS.md#replacing-a-leaked-code)).
 2. **Windows admin prompts, the PIN and antivirus exceptions are for the user only.** Never enter a PIN or a password. Never create antivirus or firewall exceptions on the PC.
-3. **Never press Unlock, Sleep, Lock, Log off, Shut down or Power on, and never install the update ("Install" on the update entity), as a test** without asking the user first. They affect a real PC (it may be in use); Power on wakes it, and the update restarts the Poltergeist program on the PC.
+3. **Never press Power on, Unlock, Lock, Log off, Sleep, Shut down or install the update ("Install" on the update entity) without asking the user first, not even as a test.** They affect a real PC (it may be in use); Power on wakes it, and the update restarts the Poltergeist program on the PC.
 4. **Never retry Unlock automatically.** Wrong attempts can lock Windows Hello. If an unlock fails, stop and report.
 5. **Do not expose the port of the PC (default 8766) to the internet.** The connection is plain HTTP for the local network only. No port forwarding, no reverse proxy.
 6. **Ask before restarting Home Assistant.** A restart interrupts automations.
@@ -106,7 +106,10 @@ The script stops if the PC does not come up or stays locked, and it never repeat
 | Add-on shows no controls | The add-on is from an older version. | User updates the add-on on the PC. |
 | "Connect again" appears | The PC has a new token (for example after a reinstall). | User pastes a fresh code in that dialog. |
 | "The PC rejected the answer." when unlocking | The secret changed. | User copies a new code and enters it under the entry's three dots → "Reconfigure". Do not retry the unlock. |
-| "The PC accepts this action only once in a while." | Rate limit on the PC. | Wait and let the user try again. Do not loop. |
+| "The PC accepts this action only once in a while." | Rate limit on the PC. When installing the update: a second click within 60 seconds. | Wait and let the user try again. Do not loop. |
+| "The PC is installing a Poltergeist update at the moment." (`updating`) | The PC installs an update and blocks actions for a short while. | Wait about a minute. Do not retry in a loop. |
+| "The PC is busy (an action or an update is running)." (`update_busy`) | The PC runs an action or an update, so it does not start the installation. | Wait a moment and let the user try again. |
+| "No update is available on the PC." (`no_update`) | The PC knows no newer, installable version. | Nothing to do; the PC checks the releases once a day. |
 | "This is a different PC." | After a Windows reinstall the PC has a new id. | Delete the entry and add the PC again. |
 | "Poltergeist" is not listed under Add integration | Files in the wrong place or no restart. | Check `<config>/custom_components/poltergeist/manifest.json`, then restart (ask first). |
 | Names in the wrong language | Language changed after setup. | Reload the entry or restart Home Assistant (ask first). |

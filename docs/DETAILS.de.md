@@ -43,7 +43,7 @@ Eintrag → drei Punkte → "Neu konfigurieren" → neue IP eintragen (den Code 
 
 ## Poltergeist von Home Assistant aus aktualisieren
 
-Mit Poltergeist ab 0.7 hat jeder PC eine Update-Entität ("Programm"). Der PC prüft einmal am Tag die GitHub-Releases und meldet das Ergebnis bei jeder Abfrage; die Entität zeigt die installierte und die neueste Version und verlinkt die Versionshinweise. **Installieren** bittet den PC, das Update zu installieren (`POST /update/install`): Er installiert nur eine signierte, höhere Version, ersetzt das Programm und die installierten Add-ons und startet sich neu. Das dauert etwa eine Minute; "Erreichbar" geht kurz aus, und die Entität zeigt "wird installiert", bis der PC zurück ist. Startet die neue Version nicht binnen 60 Sekunden, stellt der PC die alte zurück (die Entität zeigt dann wieder die alte Version). Läuft am PC gerade eine Aktion oder ein Update, antwortet er "busy" und nichts passiert. Poltergeist aktualisiert sich nie von selbst.
+Mit Poltergeist ab 0.7 hat jeder PC eine Update-Entität ("Programm"). Der PC prüft einmal am Tag die GitHub-Releases und meldet das Ergebnis bei jeder Abfrage; die Entität zeigt die installierte und die neueste Version und verlinkt die Versionshinweise. **Installieren** bittet den PC, das Update zu installieren (`POST /update/install`): Er installiert nur eine signierte, höhere Version, ersetzt das Programm und die installierten Add-ons und startet sich neu. Das dauert etwa eine Minute; "Erreichbar" geht kurz aus, und die Entität zeigt "wird installiert", bis der PC zurück ist. Startet die neue Version nicht binnen 60 Sekunden, stellt der PC die alte zurück (die Entität zeigt dann wieder die alte Version). Läuft am PC gerade eine Aktion oder ein Update, antwortet er "busy" und nichts passiert. Ein zweiter Klick innerhalb von 60 Sekunden wird abgelehnt. Poltergeist aktualisiert sich nie von selbst.
 
 ## Optionen
 
@@ -85,6 +85,10 @@ Geister-Symbol → "Einstellungen…" → "Datei öffnen", bei `token` und `secr
 - **Home Assistant verlangt "Neu verbinden":** Der PC hat einen neuen Token (zum Beispiel nach einer Neuinstallation). Frischen Code einfügen; das geht mit demselben Eintrag, solange es dieselbe Windows-Installation ist.
 - **"Der PC hat die Antwort abgelehnt" beim Entsperren:** Nur das Geheimnis hat sich geändert. Neuen Code kopieren und unter "Neu konfigurieren" einfügen. Eine erneute Anmeldung wird dabei nicht verlangt.
 - **"Das ist ein anderer PC":** Nach einer Windows-Neuinstallation hat der PC eine neue Kennung. Eintrag löschen und den PC neu hinzufügen.
+- **"Der PC installiert gerade ein Update von Poltergeist":** Der PC installiert ein Update und sperrt Aktionen kurz. Etwa eine Minute warten.
+- **"Der PC ist beschäftigt (eine Aktion oder ein Update läuft)":** Der PC hat die Installation nicht gestartet, weil gerade etwas anderes läuft. Gleich noch einmal versuchen.
+- **"Auf dem PC ist kein Update verfügbar":** Der PC kennt keine neuere, installierbare Version. Er prüft die Releases einmal am Tag.
+- **"Der PC nimmt diese Aktion nur selten an" beim Installieren:** ein zweiter Klick innerhalb von 60 Sekunden. Warten und erneut versuchen.
 - **Falsche Namen nach einem Sprachwechsel:** Eintrag neu laden oder Home Assistant neu starten.
 
 ## Entfernen

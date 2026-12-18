@@ -60,7 +60,7 @@ class PoltergeistConfigFlow(ConfigFlow, domain=DOMAIN):
             return None, "unknown"
         if not isinstance(info.get("id"), str) or not isinstance(info.get("name"), str):
             return None, "too_old"
-        return {CONF_HOST: host, CONF_TOKEN: token, CONF_SECRET: secret, CONF_PORT: port, CONF_INFO: info}, None
+        return {CONF_HOST: host, CONF_TOKEN: token, CONF_SECRET: secret, CONF_PORT: port, CONF_INFO: {k: v for k, v in info.items() if k != "update"}}, None
 
     async def _async_check_input(self, host: str, code: str) -> tuple[dict[str, Any] | None, str | None]:
         host = host.strip()

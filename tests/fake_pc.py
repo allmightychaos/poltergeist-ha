@@ -118,7 +118,7 @@ class FakePC:
         if (method, path) == ("GET", "/info"):
             if self.old:
                 return web.json_response({"error": "not found"}, status=404)
-            return web.json_response(self.info)
+            return web.json_response({**self.info, "update": self.update} if self.update is not None else self.info)
         if (method, path) == ("GET", "/status"):
             if self.gate:
                 await self.gate.wait()
@@ -134,7 +134,7 @@ class FakePC:
             if self.old or self.update is None:
                 return web.json_response({"error": "not found"}, status=404)
             if self.install_status != 202:
-                return web.json_response({"error": {404: "no_update", 409: "busy"}.get(self.install_status, "x")}, status=self.install_status)
+                return web.json_response({"error": {404: "no_update", 409: "busy", 429: "rate_limited"}.get(self.install_status, "x")}, status=self.install_status)
             return web.json_response({"status": "started"}, status=202)
         if (method, path) == ("POST", "/subscribe"):
             if self.old or self.subscribe_status == 404:

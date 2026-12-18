@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+from unittest.mock import patch
 
 import pytest
 
@@ -91,13 +92,13 @@ async def test_short_failure_between_two_polls_ends_in_progress(hass, pc7):
     assert hass.states.get(entity(hass, pc7)).attributes["in_progress"] is False
 
 
-@pytest.mark.parametrize("code, key", [(409, "busy"), (404, "no_update")])
+@pytest.mark.parametrize("code, key", [(409, "busy"), (404, "no_update"), (429, "rate_limited")])
 async def test_refusals_raise_and_do_not_show_progress(hass, pc7, code, key):
     await add_pc(hass, pc7)
     pc7.install_status = code
     with pytest.raises(HomeAssistantError) as err:
         await hass.services.async_call("update", "install", {"entity_id": entity(hass, pc7)}, blocking=True)
-    assert err.value.translation_key == {"busy": "update_busy", "no_update": "no_update"}[key]
+    assert err.value.translation_key == {"busy": "update_busy", "no_update": "no_update", "rate_limited": "rate_limited"}[key]
     assert hass.states.get(entity(hass, pc7)).attributes["in_progress"] is False
 
 
@@ -117,3 +118,23 @@ async def test_pc_off_makes_it_unavailable_when_not_installing(hass, pc7):
     await pc7.stop()
     await tick(hass, 65)
     assert hass.states.get(entity(hass, pc7)).state == "unavailable"
+
+
+async def test_latest_version_is_installed_when_nothing_is_available(hass, pc7):
+    pc7.update = {**NEW, "available": False}  # a newer "latest" that the PC cannot install
+    await add_pc(hass, pc7)
+    s = hass.states.get(entity(hass, pc7))
+    assert s.state == "off" and s.attributes["latest_version"] == "0.7.0"
+
+
+async def test_update_in_info_is_not_stored_and_does_not_reload(hass, pc7):
+    entry = await add_pc(hass, pc7)
+    assert "update" not in entry.data["info"]
+    await hass.config_entries.async_unload(entry.entry_id)
+    pc7.update = {**NEW, "latest": "0.7.2", "checked": 99}  # volatile; /info carries it like the real host
+    with patch.object(hass.config_entries, "async_schedule_reload") as reload:
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        await tick(hass, 61)
+        assert reload.call_count == 0
+    assert pc7.count("GET", "/info") >= 2 and "update" not in entry.data["info"]

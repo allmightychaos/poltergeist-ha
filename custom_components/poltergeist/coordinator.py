@@ -46,8 +46,11 @@ EVENTS = ("changed", "suspend", "shutdown")  # what the PC reports to the webhoo
 
 
 def _plain(info: dict[str, Any]) -> dict[str, Any]:
-    """Description without "enabled" (on/off at the PC changes neither entities nor device)."""
-    return {**info, "addons": [{k: v for k, v in a.items() if k != "enabled"} for a in info.get("addons", [])]}
+    """Description without "enabled" (on/off at the PC changes neither entities nor device) and without the volatile "update"."""
+    return {
+        **{k: v for k, v in info.items() if k != "update"},
+        "addons": [{k: v for k, v in a.items() if k != "enabled"} for a in info.get("addons", [])],
+    }
 
 
 def supports_update(info: dict[str, Any]) -> bool:
@@ -220,7 +223,7 @@ class PoltergeistCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_refresh_info(self, new_hash: str | None) -> None:
         """Fetch and remember /info. If the description really changed, the entry is reloaded once (rebuilds the entities, cleans up)."""
         self._no_push = False  # new version or description: the PC may know /subscribe now
-        info = await self.client.info()
+        info = {k: v for k, v in (await self.client.info()).items() if k != "update"}  # "update" is volatile: never stored
         changed = _plain(info) != _plain(self.info)
         data = {**self.config_entry.data, CONF_HASH: new_hash}
         if changed:
@@ -282,7 +285,9 @@ class PoltergeistCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             raise self._error("rejected") from None
         except CannotConnect:
             raise self._error("unreachable") from None
-        except (ApiError, RateLimited):
+        except RateLimited:
+            raise self._error("rate_limited") from None
+        except ApiError:
             raise self._error("failed") from None
         self._cancel_refreshes()
         self._timers = [async_call_later(self.hass, s, self._refresh_job) for s in REFRESH_AFTER]

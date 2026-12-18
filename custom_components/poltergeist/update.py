@@ -51,8 +51,8 @@ class PoltergeistUpdate(CoordinatorEntity[PoltergeistCoordinator], UpdateEntity)
 
     @property
     def latest_version(self) -> str | None:
-        update = self._update
-        return (update or {}).get("latest") or self.installed_version
+        update = self._update or {}
+        return (update.get("latest") if update.get("available") else None) or self.installed_version
 
     @property
     def release_url(self) -> str | None:

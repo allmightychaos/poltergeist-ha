@@ -8,6 +8,7 @@ This changelog is maintained with AI assistance, based on the author's changes.
 - Poltergeist 0.7 installs only on a click (here or in its tray menu), never by itself.
 - While the PC installs an update it refuses actions with `409 "updating"`; Home Assistant shows a text of its own for it ("The PC is installing a Poltergeist update at the moment. Try again in a minute.", German too) instead of "already running".
 - The update entity also stops showing "in progress" when the PC reports a result that is newer than the one it had at the click, even if the install was so short that "installing" was never seen between two polls (for example a failed signature check).
+- The update entity shows a newer version only if the PC can install it; a second "Install" click within 60 seconds is shown as "The PC accepts this action only once in a while" instead of a generic error.
 
 ## 0.6.0
 
