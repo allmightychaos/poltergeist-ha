@@ -2,6 +2,11 @@
 
 This changelog is maintained with AI assistance, based on the author's changes.
 
+## 0.9.0
+
+- Version aligned with Poltergeist 0.9 (0.8 was skipped here). No functional changes in the integration.
+- With **Poltergeist 0.9** on the PC, "Game running" changes right away when the game starts or ends, also when it was started at the PC itself. With older versions it can take up to 60 seconds.
+
 ## 0.7.0
 
 - New update entity per PC ("Software"; German "Programm"): shows the installed and the latest Poltergeist version of the PC, links the release notes and has an "Install" button that asks the PC to install its checked update (`POST /update/install`; the PC answers at once and does the work in the background). The entity shows "in progress" until the PC answers again (usually with the new version) or reports a failure or rollback; it stays available while the PC restarts. A refusal ("busy", "no update") is shown as an error. Needs **Poltergeist 0.7 or newer**; with older versions there is no update entity, and while 0.7 does not report an update the entity is unavailable. Updating the integration itself stays with HACS.
