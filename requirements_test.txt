@@ -1,1 +1,2 @@
 pytest-homeassistant-custom-component
+habluetooth<10  # 10.x lacks recover_adapter, which the Home Assistant test package still patches
