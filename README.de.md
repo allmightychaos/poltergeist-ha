@@ -16,12 +16,6 @@
 
 </div>
 
-> [!IMPORTANT]
-> Die Integration braucht das Windows-Programm **Poltergeist ab 0.4** auf deinem PC (ab 0.5 für sofort aktuelle Anzeigen; ältere Fassungen laufen weiter per Abfrage). Installiere Poltergeist von den Releases unter [github.com/allmightychaos/poltergeist](https://github.com/allmightychaos/poltergeist/releases).
-
-> [!NOTE]
-> Die Texte der Integration folgen der Sprache von Home Assistant (Deutsch oder Englisch). Das Windows-Programm selbst (Tray-Menü, Setup) folgt ab Poltergeist 0.6 der Sprache von Windows (davor nur Deutsch); diese README nennt die deutschen Beschriftungen und, wo nötig, die englischen.
-
 ![Poltergeist-Gerät in Home Assistant mit Buttons, Energieplan-Auswahl und Anzeigen](docs/images/device.png)
 
 > Die Screenshots zeigen die englische Oberfläche.
@@ -37,7 +31,7 @@
 
 ## Schnellstart
 
-1. Poltergeist und seine Add-ons am PC auf die aktuelle Fassung bringen.
+1. [Poltergeist](https://github.com/allmightychaos/poltergeist/releases/latest) am PC installieren oder samt Add-ons auf die aktuelle Fassung bringen.
 2. [![In HACS öffnen](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=allmightychaos&repository=poltergeist-ha&category=integration) Herunterladen und Home Assistant neu starten.
 3. Am PC das Tray-Menü öffnen (Geister-Symbol neben der Uhr) und **"Verbindungscode kopieren"** (auf englischem Windows: "Copy connection code") wählen.
 4. [![Integration hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=poltergeist) IP-Adresse des PCs eintragen und den Code einfügen.

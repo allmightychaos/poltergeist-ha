@@ -16,12 +16,6 @@ English · [Deutsch](README.de.md)
 
 </div>
 
-> [!IMPORTANT]
-> This integration needs the Windows program **Poltergeist 0.4 or newer** on your PC (0.5 or newer for live updates; older versions keep working by polling). Install Poltergeist from the releases at [github.com/allmightychaos/poltergeist](https://github.com/allmightychaos/poltergeist/releases).
-
-> [!NOTE]
-> Texts of this integration follow the Home Assistant language (German or English). The Windows program itself follows the language of Windows from Poltergeist 0.6 on (before that it is German only); this README gives the English labels and, where needed, the German ones.
-
 ![Poltergeist device in Home Assistant with buttons, a power plan select and indicators](docs/images/device.png)
 
 ## Features
@@ -35,7 +29,7 @@ English · [Deutsch](README.de.md)
 
 ## Quick start
 
-1. Update Poltergeist and its add-ons on the PC to the current version.
+1. Install [Poltergeist](https://github.com/allmightychaos/poltergeist/releases/latest) on the PC, or update it and its add-ons to the current version.
 2. [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=allmightychaos&repository=poltergeist-ha&category=integration) Download it and restart Home Assistant.
 3. On the PC, open the tray menu (ghost icon next to the clock) and choose **"Copy connection code"** (on a German Windows or with Poltergeist before 0.6: "Verbindungscode kopieren").
 4. [![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=poltergeist) Enter the IP address of the PC and paste the code.
