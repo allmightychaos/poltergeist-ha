@@ -1,6 +1,6 @@
 # Installing Poltergeist: guide for AI agents
 
-You are an AI agent and your user asked you to set up the Home Assistant integration **Poltergeist**. It controls a Windows PC (unlock, lock, sleep, shut down, power plan, start a game, update Poltergeist). Read this whole file first, then work through the steps in order. Do not skip checks.
+Setup guide for the Home Assistant integration Poltergeist, which controls a Windows PC (unlock, lock, sleep, shut down, power plan, start a game, update Poltergeist). Read this entire file before starting, follow the steps in order, and do not skip checks.
 
 ## Rules (read first)
 
@@ -19,7 +19,7 @@ You are an AI agent and your user asked you to set up the Home Assistant integra
 | 1 | Home Assistant 2026.8.0 or newer | `ha core info` (HAOS/Supervised), or `GET /api/config` and read `version`, or Settings → About | version >= 2026.8.0. If older: stop, tell the user to update Home Assistant. |
 | 2 | You can write to the `custom_components` folder | Locate the config folder (`/config` on Home Assistant OS, the folder containing `configuration.yaml` elsewhere). List `<config>/custom_components/` (create it if missing). | Folder exists and is writable. |
 | 3 | The Windows program Poltergeist 0.4 or newer runs on the PC | Ask the user: "Is Poltergeist 0.4 or newer installed on the PC, with the add-ons you want?" It is available from the releases at https://github.com/allmightychaos/poltergeist/releases; the user installs it (it needs admin approval on the PC), you cannot do it for them. | User says yes. If not, stop. |
-| 4 | The PC is on and Home Assistant can reach it | From the **Home Assistant host** (not your own machine, the PC only allows Home Assistant's address): `curl -s -o /dev/null -w "%{http_code}" http://<pc-ip>:8766/status` | `403` (answered, token missing) or `200`. No answer or timeout: PC off, wrong IP, or firewall. Ask the user to check. Do not send any token. |
+| 4 | The PC is on and Home Assistant can reach it | From the Home Assistant host (not your own machine, the PC only allows Home Assistant's address): `curl -s -o /dev/null -w "%{http_code}" http://<pc-ip>:8766/status` | `403` (answered, token missing) or `200`. No answer or timeout: PC off, wrong IP, or firewall. Ask the user to check. Do not send any token. |
 | 5 | HACS is installed (only for the HACS route) | Settings → Devices & services shows "HACS", or `<config>/custom_components/hacs/` exists | Present. Otherwise use the manual route. |
 
 The port is normally 8766 but is part of the connection code; ask the user for the IP address of the PC, not for the code.
@@ -50,7 +50,7 @@ Expected result: Home Assistant is back, and Settings → Devices & services →
 
 1. Tell the user to open this link (or Settings → Devices & services → Add integration → "Poltergeist"):
    `https://my.home-assistant.io/redirect/config_flow_start/?domain=poltergeist`
-2. Tell the user to get the code on the PC: tray menu (ghost icon next to the clock) → **"Copy connection code"** (on a German Windows or with Poltergeist before 0.6: "Verbindungscode kopieren"). Windows may ask for admin approval; that is theirs to confirm. The code starts with `PG1.`.
+2. Tell the user to get the code on the PC: tray menu (ghost icon next to the clock) → "Copy connection code" (on a German Windows or with Poltergeist before 0.6: "Verbindungscode kopieren"). Windows may ask for admin approval; that is theirs to confirm. The code starts with `PG1.`.
 3. The dialog has these fields:
 
 | Field | Content |
@@ -64,8 +64,8 @@ Expected result: a device with the PC's name appears under Settings → Devices 
 
 ## Step 4: verify (read only)
 
-- Entities exist. With `GET /api/states` or Developer tools → States, look for entity IDs starting with the device name, for example `binary_sensor.gaming_pc_reachable`, `binary_sensor.gaming_pc_locked`, `button.gaming_pc_unlock`, `select.gaming_pc_power_plan`, and with Poltergeist 0.7 or newer `update.gaming_pc_software` (German: "Programm") (names follow the Home Assistant language, German names look like `button.gaming_pc_entsperren`).
-- **"Reachable" (`binary_sensor.<device>_reachable`) is `on`** while the PC is on. When the PC is off it is `off` and all other entities are `unavailable`. That is normal.
+- Entities exist. With `GET /api/states` or Developer tools → States, look for entity IDs starting with the device name, for example `binary_sensor.gaming_pc_reachable`, `binary_sensor.gaming_pc_locked`, `button.gaming_pc_unlock`, `select.gaming_pc_power_plan`, and with Poltergeist 0.7 or newer `update.gaming_pc_software` (German: "Programm"). Names follow the Home Assistant language (for example `button.gaming_pc_entsperren` in German).
+- "Reachable" (`binary_sensor.<device>_reachable`) is `on` while the PC is on. When the PC is off it is `off` and all other entities are `unavailable`. That is normal.
 - Do **not** press any button or the update's "Install" to test (see rule 3). If the user wants a test, ask which one and wait for a yes.
 
 ## Optional: example script
@@ -124,4 +124,4 @@ More: [DETAILS.md](DETAILS.md).
 3. Restart Home Assistant (ask first).
 4. Remove scripts or automations that used its entities, after asking.
 
-Done. Report to the user what you checked, what you changed (which files, which restart) and what is left for them.
+Report to the user what you checked, what you changed (which files, which restart) and what is left for them.
