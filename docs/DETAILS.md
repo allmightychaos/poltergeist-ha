@@ -14,7 +14,9 @@ The Windows program itself is German so far, so its labels are given in German w
 
 **Update the PC first:** bring Poltergeist and all add-ons to the current version (setup and the zip files of the add-ons).
 
-With HACS as a custom repository, without the button: in HACS open the menu (top right) and choose "Custom repositories", add `https://github.com/allmightychaos/poltergeist-ha` with type "Integration", search for "Poltergeist", download it and restart Home Assistant.
+Without the button, on Home Assistant 2026.11 or newer: Settings → Marketplace → "Add from link", enter `https://github.com/allmightychaos/poltergeist-ha` and select "Add". The Marketplace needs a GitHub connection for this and asks for it. Then open "Poltergeist" in the list, install it and restart Home Assistant if it asks you to.
+
+Without the button, on Home Assistant 2026.8 to 2026.10 with HACS: in HACS open the menu (top right) and choose "Custom repositories", add `https://github.com/allmightychaos/poltergeist-ha` with type "Integration", search for "Poltergeist", download it and restart Home Assistant. When you update to 2026.11, the Marketplace takes over an integration installed with HACS.
 
 Manually: copy the folder `custom_components/poltergeist` to the `custom_components` folder of your Home Assistant configuration, so that the result is exactly:
 
@@ -95,7 +97,7 @@ Tray → "Einstellungen…" (settings) → "Datei öffnen" (open file), change `
 
 ## Removal
 
-Settings → Devices & services → Poltergeist → three dots on the entry → "Delete". The PC does not notice. To remove the integration completely, also remove it in HACS (or delete the folder `custom_components/poltergeist`) and restart Home Assistant.
+Settings → Devices & services → Poltergeist → three dots on the entry → "Delete". The PC does not notice. To remove the integration completely, also uninstall it in the Marketplace or in HACS (or delete the folder `custom_components/poltergeist`) and restart Home Assistant.
 
 ## Development
 
@@ -108,4 +110,4 @@ python -m pytest
 
 `tests/fake_pc.py` simulates a PC with the contract of Poltergeist 0.5 to 0.7. `tests/test_e2e.py` (optional, Windows only) starts the real `Poltergeist.exe` as a host with its own data folder on a free localhost port; it is skipped when the executable is not built. On Windows the Home Assistant test package only runs with two placeholder modules `fcntl` and `resource` on the search path (`PYTHONPATH`); they are not used by the tests. On Linux this is not needed.
 
-The icon for HACS and Home Assistant is in `custom_components/poltergeist/brand/icon.png`.
+The icon for the Marketplace, HACS and Home Assistant is in `custom_components/poltergeist/brand/icon.png`.

@@ -8,7 +8,7 @@
 
 English · [Deutsch](README.de.md)
 
-[![HACS: Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
+[![Marketplace: Custom](https://img.shields.io/badge/Marketplace-Custom-orange.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Home Assistant 2026.8+](https://img.shields.io/badge/Home%20Assistant-2026.8%2B-18bcf2.svg)](https://www.home-assistant.io)
 [![Release](https://img.shields.io/github/v/release/allmightychaos/poltergeist-ha)](https://github.com/allmightychaos/poltergeist-ha/releases)
 [![Validate](https://img.shields.io/github/actions/workflow/status/allmightychaos/poltergeist-ha/validate.yml?label=validate)](https://github.com/allmightychaos/poltergeist-ha/actions/workflows/validate.yml)
@@ -30,7 +30,7 @@ English · [Deutsch](README.de.md)
 ## Quick start
 
 1. Install [Poltergeist](https://github.com/allmightychaos/poltergeist/releases/latest) on the PC, or update it and its add-ons to the current version.
-2. [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=allmightychaos&repository=poltergeist-ha&category=integration) Download it and restart Home Assistant.
+2. [![Open in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=allmightychaos&repository=poltergeist-ha&category=integration) Install it and restart Home Assistant if it asks you to (with HACS: always restart). The button opens the Marketplace (Home Assistant 2026.11 or newer) or [HACS](https://hacs.xyz) (2026.8 to 2026.10). If the Marketplace asks you to connect GitHub, do so and click the button again.
 3. On the PC, open the tray menu (ghost icon next to the clock) and choose "Copy connection code" (on a German Windows or with Poltergeist before 0.6: "Verbindungscode kopieren").
 4. [![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=poltergeist) Enter the IP address of the PC and paste the code.
 5. Tick the functions you want.
@@ -40,7 +40,7 @@ English · [Deutsch](README.de.md)
 | ![Setup dialog with IP address and connection code](docs/images/setup.png) | ![Options dialog with the list of functions](docs/images/options.png) |
 
 <details>
-<summary>Manual install without HACS</summary>
+<summary>Manual install</summary>
 
 Copy `custom_components/poltergeist` into the `custom_components` folder of your Home Assistant configuration, so that `<config>/custom_components/poltergeist/manifest.json` exists. Restart Home Assistant.
 

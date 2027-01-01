@@ -12,7 +12,9 @@ Zurück zur [README](../README.de.md) · [English](DETAILS.md)
 
 **Zuerst am PC:** Poltergeist und alle Add-ons auf die aktuelle Fassung bringen (Setup und die Zip-Dateien der Add-ons).
 
-Mit HACS als benutzerdefiniertes Repository, ohne den Button: In HACS oben rechts das Menü öffnen und "Benutzerdefinierte Repositories" wählen, `https://github.com/allmightychaos/poltergeist-ha` mit dem Typ "Integration" hinzufügen, nach "Poltergeist" suchen, herunterladen und Home Assistant neu starten.
+Ohne den Button, ab Home Assistant 2026.11: Einstellungen → Marketplace → "Über Link hinzufügen", `https://github.com/allmightychaos/poltergeist-ha` eintragen und hinzufügen. Der Marketplace braucht dafür eine Verbindung mit GitHub und fragt danach. Dann "Poltergeist" in der Liste öffnen, installieren und Home Assistant neu starten, wenn es dazu auffordert.
+
+Ohne den Button, mit Home Assistant 2026.8 bis 2026.10 und HACS: in HACS oben rechts das Menü öffnen und "Benutzerdefinierte Repositories" wählen, `https://github.com/allmightychaos/poltergeist-ha` mit dem Typ "Integration" hinzufügen, nach "Poltergeist" suchen, herunterladen und Home Assistant neu starten. Beim Update auf 2026.11 übernimmt der Marketplace eine mit HACS installierte Integration.
 
 Von Hand: Den Ordner `custom_components/poltergeist` in den Ordner `custom_components` deiner Home-Assistant-Konfiguration kopieren. Am Ende muss es genau so aussehen:
 
@@ -93,7 +95,7 @@ Geister-Symbol → "Einstellungen…" → "Datei öffnen", bei `token` und `secr
 
 ## Entfernen
 
-Einstellungen → Geräte & Dienste → Poltergeist → drei Punkte am Eintrag → "Löschen". Der PC merkt davon nichts. Um die Integration ganz zu entfernen, auch in HACS entfernen (oder den Ordner `custom_components/poltergeist` löschen) und Home Assistant neu starten.
+Einstellungen → Geräte & Dienste → Poltergeist → drei Punkte am Eintrag → "Löschen". Der PC merkt davon nichts. Um die Integration ganz zu entfernen, auch im Marketplace oder in HACS deinstallieren (oder den Ordner `custom_components/poltergeist` löschen) und Home Assistant neu starten.
 
 ## Entwickeln
 
@@ -106,4 +108,4 @@ python -m pytest
 
 `tests/fake_pc.py` stellt einen PC mit dem Vertrag von Poltergeist 0.5 bis 0.7 nach. `tests/test_e2e.py` (optional, nur Windows) startet die echte `Poltergeist.exe` als Host mit eigenem Datenordner auf einem freien localhost-Port; ohne gebaute exe wird es übersprungen. Unter Windows läuft das HA-Testpaket nur mit zwei Platzhaltermodulen `fcntl` und `resource` im Suchpfad (`PYTHONPATH`); sie werden von den Tests nicht benutzt. Auf Linux entfällt das.
 
-Das Symbol für HACS und Home Assistant liegt in `custom_components/poltergeist/brand/icon.png`.
+Das Symbol für Marketplace, HACS und Home Assistant liegt in `custom_components/poltergeist/brand/icon.png`.
